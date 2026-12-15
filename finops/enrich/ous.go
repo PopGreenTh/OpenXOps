@@ -59,6 +59,7 @@ func (r *resolver) buildViews(findings *[]record.Record) {
 				*findings = append(*findings, record.Finding("warning", "ou-not-found", subject,
 					fmt.Sprintf("OU %q not found in inventory", subject), cmdMap))
 			} else {
+				*findings = append(*findings, refNameMismatch(id, ou.RefName, r.in.ous[id].name)...)
 				eff := v.effects[id]
 				if apps := r.apps(ou.RefURNApps); len(apps) > 0 {
 					eff.apps, eff.appPath = apps, path
@@ -129,4 +130,28 @@ func CheckCollisions(t taxonomy.Taxonomy, recs []record.Record) error {
 		accounts[u] = id
 	}
 	return nil
+}
+
+// refNameMismatch returns a `ref-name-mismatch` finding (D-070) when a taxonomy `ref_name` and the
+// name the cloud reports are both set and differ, compared exactly. The taxonomy's name is kept;
+// the subject is the node's ref_id and the message names both, the taxonomy's first.
+func refNameMismatch(refID, taxonomyName, discovered string) []record.Record {
+	if taxonomyName == "" || discovered == "" || taxonomyName == discovered {
+		return nil
+	}
+	return []record.Record{record.Finding("warning", "ref-name-mismatch", refID,
+		fmt.Sprintf("ref_name %q in the taxonomy differs from the name %q in the cloud; the taxonomy's is kept", taxonomyName, discovered), cmdMap)}
+}
+
+// lzRefNameMismatches checks each LZ's `ref_name` against its management account, when that
+// account was discovered.
+func (r *resolver) lzRefNameMismatches() []record.Record {
+	var out []record.Record
+	for i := range r.t.LZs {
+		lz := &r.t.LZs[i]
+		if ac, ok := r.in.accounts[lz.Management()]; ok {
+			out = append(out, refNameMismatch(lz.Management(), lz.RefName, strID(ac["name"]))...)
+		}
+	}
+	return out
 }

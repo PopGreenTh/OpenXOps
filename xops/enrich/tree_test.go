@@ -13,6 +13,7 @@ import (
 	"github.com/PopGreenTh/OpenXOps/record"
 	"github.com/PopGreenTh/OpenXOps/record/taxonomy"
 	"github.com/PopGreenTh/OpenXOps/record/urn"
+	"github.com/PopGreenTh/OpenXOps/xops/report/tree"
 	"github.com/PopGreenTh/OpenXOps/xops/sense"
 	"github.com/spf13/cobra"
 )
@@ -674,4 +675,205 @@ func taxonomyCloud(t *testing.T, body string) taxonomy.Cloud {
 		t.Fatal(err)
 	}
 	return tax.Cloud("main")
+}
+
+// refNameTaxonomy lists an OU and three accounts with the ref_name cases of D-070.
+const refNameTaxonomy = `tenant: { code: testtnt, name: Test tenant }
+lzs:
+  - code: main
+    name: Main landing zone
+    ref_name: management-old
+    csp: aws
+    currency: USD
+    management_account: "111111111111"
+    ou_paths:
+      - { code: checkout-nonprod, name: Checkout non-production, ref_name: Old OU name, path: /Workloads/Checkout/NonProd }
+      - code: root
+        name: Root
+        path: /
+        accounts:
+          - { code: chk-nonprod, name: Checkout non-prod account, ref_id: "200000000003", ref_name: chk-nonprod-old }
+          - { code: management, name: Management account, ref_id: "111111111111", ref_name: management }
+`
+
+func TestLZTreeNamesAndRefNames(t *testing.T) {
+	lz := testLZ
+	lz.Cloud = taxonomyCloud(t, refNameTaxonomy)
+	lz.Name = "Main landing zone"
+	in := append(inventory(), account("200000000009", "loose", "r-1", "/"))
+	nodes := LZTree("testtnt", lz, in)
+	m := byURN(nodes)
+
+	cases := []struct {
+		name, urn, wantName, wantRefName string
+	}{
+		{"the LZ: taxonomy ref_name kept", "urn:tnt:testtnt:lzc:main", "Main landing zone", "management-old"},
+		{"a listed OU, ref_name differs", "urn:tnt:testtnt:lzc:main:org:checkout-nonprod", "Checkout non-production", "Old OU name"},
+		{"an unlisted OU", "urn:tnt:testtnt:lzc:main:org:checkout", "Checkout", "Checkout"},
+		{"the root, listed", "urn:tnt:testtnt:lzc:main:org:root", "Root", "Root"},
+		{"a listed account, ref_name differs", "urn:tnt:testtnt:lzc:main:org:checkout-nonprod:acc:chk-nonprod", "Checkout non-prod account", "chk-nonprod-old"},
+		{"a listed account, ref_name matches", "urn:tnt:testtnt:lzc:main:org:root:acc:management", "Management account", "management"},
+		{"an unlisted account", "urn:tnt:testtnt:lzc:main:org:root:acc:loose", "loose", "loose"},
+	}
+	for _, tc := range cases {
+		n, ok := m[tc.urn]
+		if !ok {
+			t.Errorf("%s: no node %s", tc.name, tc.urn)
+			continue
+		}
+		if str(n, "name") != tc.wantName || str(n, "ref_name") != tc.wantRefName {
+			t.Errorf("%s: name %q ref_name %q, want %q and %q", tc.name, str(n, "name"), str(n, "ref_name"), tc.wantName, tc.wantRefName)
+		}
+		if _, has := n["ref_name"]; !has {
+			t.Errorf("%s: no ref_name field", tc.name)
+		}
+	}
+
+	// One finding per mismatching node, after the nodes, with the node's ref_id as its subject.
+	subjects := map[string]string{}
+	var seenFinding bool
+	for _, r := range nodes {
+		if r.Kind() == "finding" {
+			seenFinding = true
+			if r["code"] != "ref-name-mismatch" || r["severity"] != "warning" || r["tenant"] != "testtnt" || r["command"] != "xops enrich lz-tree" {
+				t.Errorf("finding = %v", r)
+			}
+			subjects[str(r, "subject")] = str(r, "message")
+		} else if seenFinding {
+			t.Errorf("node %s follows a finding", str(r, "urn"))
+		}
+	}
+	// The LZ is checked against its management account (record name "management").
+	for _, want := range []string{"111111111111", "ou-3", "200000000003"} {
+		if subjects[want] == "" {
+			t.Errorf("no ref-name-mismatch for %s: %v", want, subjects)
+		}
+	}
+	if len(subjects) != 3 {
+		t.Errorf("findings = %v, want exactly 3", subjects)
+	}
+	if m := subjects["200000000003"]; !strings.Contains(m, "chk-nonprod-old") || !strings.Contains(m, `"chk-nonprod"`) ||
+		strings.Index(m, "chk-nonprod-old") > strings.Index(m, `"chk-nonprod"`) {
+		t.Errorf("message %q should name both names, the taxonomy's first", m)
+	}
+	if _, err := CheckNodes(nodes); err != nil {
+		t.Errorf("CheckNodes must accept the findings after the nodes: %v", err)
+	}
+}
+
+func TestLZTreeRefNameWithNothingDiscovered(t *testing.T) {
+	lz := testLZ
+	lz.Cloud = taxonomyCloud(t, refNameTaxonomy)
+	// The management account is not in the input, and the account entry has no discovered name.
+	in := []record.Record{ou("r-1", "Root", "", "/"), account("200000000003", "", "r-1", "/")}
+	m := byURN(LZTree("testtnt", lz, in))
+
+	n := m["urn:tnt:testtnt:lzc:main"]
+	if str(n, "ref_name") != "management-old" {
+		t.Errorf("LZ ref_name = %q, want the taxonomy's", str(n, "ref_name"))
+	}
+	acct := m["urn:tnt:testtnt:lzc:main:org:root:acc:chk-nonprod"]
+	if acct == nil || str(acct, "ref_name") != "chk-nonprod-old" || str(acct, "name") != "Checkout non-prod account" {
+		t.Errorf("account node = %v", acct)
+	}
+	for _, r := range LZTree("testtnt", lz, in) {
+		if r.Kind() == "finding" {
+			t.Errorf("nothing was discovered to differ from, got %v", r)
+		}
+	}
+
+	// No taxonomy at all and nothing discovered: the LZ's ref_name is "".
+	bare := byURN(LZTree("testtnt", testLZ, []record.Record{ou("r-1", "Root", "", "/")}))
+	if v, has := bare["urn:tnt:testtnt:lzc:main"]["ref_name"]; !has || v != "" {
+		t.Errorf("LZ ref_name = %v (present %v), want an empty string", v, has)
+	}
+}
+
+// TestRefNameMatchesTheAccountRecord checks the mock pipeline of D-070: every account node's
+// ref_name is the name of its account record, and lz-tree writes no finding.
+func TestRefNameMatchesTheAccountRecord(t *testing.T) {
+	accounts := mockAccounts(t)
+	out, err := execute(t, "enrich", "lz-tree", "--tenant", "testtnt", "--taxonomy", demoTaxonomy, "--from-accounts", accounts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in, err := record.ReadFile(accounts, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]string{}
+	for _, r := range in {
+		if r.Kind() == "account" {
+			names[str(r, "id")] = str(r, "name")
+		}
+	}
+	got, err := record.ReadFile(writeFile(t, "tree.jsonl", out), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var accs int
+	for _, n := range got {
+		switch n.Kind() {
+		case "finding":
+			t.Errorf("unexpected finding %v", n)
+		case "node":
+			if _, has := n["ref_name"]; !has {
+				t.Errorf("node %s has no ref_name", str(n, "urn"))
+			}
+			if str(n, "type") == "acc" {
+				accs++
+				if want := names[str(n, "ref_id")]; str(n, "ref_name") != want || want == "" {
+					t.Errorf("account %s: ref_name %q, want the record's name %q", str(n, "ref_id"), str(n, "ref_name"), want)
+				}
+			}
+		}
+	}
+	if accs != len(names) || accs == 0 {
+		t.Fatalf("%d account nodes, %d account records", accs, len(names))
+	}
+}
+
+// TestScaffoldReadsBackWithTheSameNodes checks D-070: the taxonomy scaffold of the demo tree,
+// used as the taxonomy of a second lz-tree run over the same accounts, gives the same urn, name
+// and ref_name on every node, and no ref-name-mismatch.
+func TestScaffoldReadsBackWithTheSameNodes(t *testing.T) {
+	accounts := mockAccounts(t)
+	first, err := execute(t, "enrich", "lz-tree", "--tenant", "testtnt", "--taxonomy", demoTaxonomy, "--from-accounts", accounts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodes, err := record.ReadFile(writeFile(t, "first.jsonl", first), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := tree.BuildTaxonomy("testtnt", "first.jsonl", nodes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scaffold, err := tree.MarshalTaxonomy(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := execute(t, "enrich", "lz-tree", "--tenant", "testtnt", "--taxonomy", writeFile(t, "scaffold.yaml", string(scaffold)), "--from-accounts", accounts)
+	if err != nil {
+		t.Fatalf("lz-tree over the scaffold: %v", err)
+	}
+	again, err := record.ReadFile(writeFile(t, "second.jsonl", second), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(again) != len(nodes) {
+		t.Fatalf("%d records after the scaffold, %d before", len(again), len(nodes))
+	}
+	for i := range nodes {
+		if again[i].Kind() == "finding" {
+			t.Errorf("unexpected finding %v", again[i])
+			continue
+		}
+		for _, f := range []string{"urn", "name", "ref_name"} {
+			if str(again[i], f) != str(nodes[i], f) {
+				t.Errorf("node %s: %s = %q after the scaffold, %q before", str(nodes[i], "urn"), f, str(again[i], f), str(nodes[i], f))
+			}
+		}
+	}
 }

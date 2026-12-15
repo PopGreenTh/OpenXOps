@@ -164,8 +164,8 @@ func TestAccountJoinedFieldsOptionalStrings(t *testing.T) {
 }
 
 func TestNodeFieldsAllRequiredStrings(t *testing.T) {
-	want := []string{"kind", "tenant", "csp", "type", "urn", "parent_urn", "code", "name", "ref_id", "path", "status", "joined_at", "joined_method"}
-	// The 13 required fields, and the optional alias (D-057).
+	want := []string{"kind", "tenant", "csp", "type", "urn", "parent_urn", "code", "name", "ref_name", "ref_id", "path", "status", "joined_at", "joined_method"}
+	// The 14 required fields, and the optional alias (D-057).
 	if got := len(ByKind["node"].Fields); got != len(want)+1 {
 		t.Fatalf("node has %d fields, want %d", got, len(want)+1)
 	}
@@ -180,7 +180,7 @@ func TestNodeFieldsAllRequiredStrings(t *testing.T) {
 func TestValidateNodeMissingField(t *testing.T) {
 	rec := map[string]any{
 		"kind": "node", "tenant": "testtnt", "csp": "aws", "type": "lzc", "urn": "urn:tnt:testtnt:lzc:main",
-		"parent_urn": "", "code": "main", "name": "Main", "ref_id": "111111111111", "path": "",
+		"parent_urn": "", "code": "main", "name": "Main", "ref_name": "management", "ref_id": "111111111111", "path": "",
 		"joined_at": "", "joined_method": "",
 	}
 	err := Validate("tree.jsonl", 3, rec, map[string]struct{}{"node": {}})
@@ -193,6 +193,25 @@ func TestValidateNodeMissingField(t *testing.T) {
 	}
 }
 
+// TestNodeRefNameIsRequiredButMayBeEmpty checks D-070: every node has a ref_name, "" when nothing
+// is discovered and the taxonomy gives none.
+func TestNodeRefNameIsRequiredButMayBeEmpty(t *testing.T) {
+	rec := map[string]any{
+		"kind": "node", "tenant": "testtnt", "csp": "aws", "type": "acc", "urn": "urn:tnt:testtnt:lzc:main:org:root:acc:x",
+		"parent_urn": "urn:tnt:testtnt:lzc:main:org:root", "code": "x", "name": "x", "ref_id": "1", "path": "/",
+		"status": "", "joined_at": "", "joined_method": "",
+	}
+	check := map[string]struct{}{"node": {}}
+	err := Validate("tree.jsonl", 2, rec, check)
+	if err == nil || !strings.Contains(err.Error(), `"ref_name"`) {
+		t.Fatalf("a node without ref_name: error = %v, want a missing ref_name", err)
+	}
+	rec["ref_name"] = ""
+	if err := Validate("tree.jsonl", 2, rec, check); err != nil {
+		t.Fatalf("an empty ref_name must pass: %v", err)
+	}
+}
+
 func TestNodeAliasIsAnOptionalString(t *testing.T) {
 	f, ok := fieldOf("node", "alias")
 	if !ok || f.Type != TypeString || f.Required {
@@ -200,7 +219,7 @@ func TestNodeAliasIsAnOptionalString(t *testing.T) {
 	}
 	rec := map[string]any{
 		"kind": "node", "tenant": "testtnt", "csp": "aws", "type": "lzc", "urn": "urn:tnt:testtnt:lzc:main",
-		"parent_urn": "", "code": "main", "name": "Main", "ref_id": "111111111111", "path": "",
+		"parent_urn": "", "code": "main", "name": "Main", "ref_name": "management", "ref_id": "111111111111", "path": "",
 		"status": "", "joined_at": "", "joined_method": "",
 	}
 	check := map[string]struct{}{"node": {}}

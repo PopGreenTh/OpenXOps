@@ -3,24 +3,28 @@ lz:
   type: lzc
   code: main
   name: Main
+  ref_name: management
   urn: urn:tnt:testtnt:lzc:main
   ref_id: "111111111111"
   children:
     - type: org
       code: root
       name: Root
+      ref_name: Root
       urn: urn:tnt:testtnt:lzc:main:org:root
       ref_id: r-1
       children:
         - type: org
           code: security
           name: Security
+          ref_name: Security
           urn: urn:tnt:testtnt:lzc:main:org:security
           ref_id: ou-sec
           children:
             - type: acc
               code: sec-audit
               name: sec-audit
+              ref_name: sec-audit
               urn: urn:tnt:testtnt:lzc:main:org:security:acc:sec-audit
               ref_id: "200000000010"
               status: ACTIVE
@@ -29,6 +33,7 @@ lz:
             - type: acc
               code: sec-log
               name: sec-log
+              ref_name: sec-log
               urn: urn:tnt:testtnt:lzc:main:org:security:acc:sec-log
               ref_id: "200000000011"
               status: ACTIVE
@@ -37,12 +42,14 @@ lz:
         - type: org
           code: shared
           name: Shared
+          ref_name: Shared
           urn: urn:tnt:testtnt:lzc:main:org:shared
           ref_id: ou-shared
           children:
             - type: acc
               code: shared-platform
               name: shared-platform
+              ref_name: shared-platform
               urn: urn:tnt:testtnt:lzc:main:org:shared:acc:shared-platform
               ref_id: "200000000002"
               status: ACTIVE
@@ -51,24 +58,28 @@ lz:
         - type: org
           code: workloads
           name: Workloads
+          ref_name: Workloads
           urn: urn:tnt:testtnt:lzc:main:org:workloads
           ref_id: ou-1
           children:
             - type: org
               code: checkout
               name: Checkout
+              ref_name: Checkout
               urn: urn:tnt:testtnt:lzc:main:org:checkout
               ref_id: ou-2
               children:
                 - type: org
                   code: checkout-nonprod
                   name: NonProd
+                  ref_name: NonProd
                   urn: urn:tnt:testtnt:lzc:main:org:checkout-nonprod
                   ref_id: ou-3np
                   children:
                     - type: acc
                       code: chk-nonprod
                       name: chk-nonprod
+                      ref_name: chk-nonprod
                       urn: urn:tnt:testtnt:lzc:main:org:checkout-nonprod:acc:chk-nonprod
                       ref_id: "200000000003"
                       status: ACTIVE
@@ -77,12 +88,14 @@ lz:
                 - type: org
                   code: checkout-prod
                   name: Prod
+                  ref_name: Prod
                   urn: urn:tnt:testtnt:lzc:main:org:checkout-prod
                   ref_id: ou-3
                   children:
                     - type: acc
                       code: chk-prod
                       name: chk-prod
+                      ref_name: chk-prod
                       urn: urn:tnt:testtnt:lzc:main:org:checkout-prod:acc:chk-prod
                       ref_id: "200000000001"
                       status: ACTIVE
@@ -91,18 +104,21 @@ lz:
             - type: org
               code: payments
               name: Payments
+              ref_name: Payments
               urn: urn:tnt:testtnt:lzc:main:org:payments
               ref_id: ou-pay
               children:
                 - type: org
                   code: payments-nonprod
                   name: NonProd
+                  ref_name: NonProd
                   urn: urn:tnt:testtnt:lzc:main:org:payments-nonprod
                   ref_id: ou-pay-np
                   children:
                     - type: acc
                       code: pay-nonprod
                       name: pay-nonprod
+                      ref_name: pay-nonprod
                       urn: urn:tnt:testtnt:lzc:main:org:payments-nonprod:acc:pay-nonprod
                       ref_id: "200000000005"
                       status: ACTIVE
@@ -111,12 +127,14 @@ lz:
                 - type: org
                   code: payments-prod
                   name: Prod
+                  ref_name: Prod
                   urn: urn:tnt:testtnt:lzc:main:org:payments-prod
                   ref_id: ou-pay-prod
                   children:
                     - type: acc
                       code: pay-prod
                       name: pay-prod
+                      ref_name: pay-prod
                       urn: urn:tnt:testtnt:lzc:main:org:payments-prod:acc:pay-prod
                       ref_id: "200000000004"
                       status: ACTIVE
@@ -125,6 +143,7 @@ lz:
         - type: acc
           code: management
           name: management
+          ref_name: management
           urn: urn:tnt:testtnt:lzc:main:org:root:acc:management
           ref_id: "111111111111"
           status: ACTIVE
@@ -133,6 +152,7 @@ lz:
         - type: acc
           code: sandbox
           name: sandbox
+          ref_name: sandbox
           urn: urn:tnt:testtnt:lzc:main:org:root:acc:sandbox
           ref_id: "200000000099"
           status: ACTIVE

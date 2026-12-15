@@ -270,3 +270,62 @@ func TestOneNameInTwoOUsIsNotACollision(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// TestRefNameMismatchInMap checks D-070 beyond case 13: the LZ against its management account,
+// once per node, and no finding when the account was not discovered or the entry matches no OU.
+func TestRefNameMismatchInMap(t *testing.T) {
+	withLZRefName := func(ref string) string {
+		return strings.Replace(resolveTaxonomy, "    management_account: \"111111111111\"\n", "    management_account: \"111111111111\"\n    ref_name: "+ref+"\n", 1)
+	}
+	mgmt := record.Record{"kind": "account", "csp": "aws", "org_id": "o-main", "management_account": "111111111111", "id": "111111111111",
+		"name": "management-aws", "email": "m@example.com", "status": "ACTIVE", "parent_id": "r-1", "ou_path": "/", "ou_id_path": "r-1"}
+	ous := "      - { code: checkout, name: Checkout, path: /Workloads/Checkout, ref_name: Old name }\n"
+
+	t.Run("the LZ differs from its management account", func(t *testing.T) {
+		tax := parseTaxonomy(t, fmt.Sprintf(withLZRefName("management"), ous))
+		f := findCode(Map(tax, append(resolveInventory(), mgmt)), "ref-name-mismatch")
+		got := map[string]string{}
+		for _, x := range f {
+			if x["severity"] != "warning" {
+				t.Errorf("severity = %v", x["severity"])
+			}
+			got[strID(x["subject"])] = strID(x["message"])
+		}
+		if len(f) != 2 || got["111111111111"] == "" || got["ou-2"] == "" {
+			t.Fatalf("want one finding for the LZ (111111111111) and one for the OU (ou-2), got %v", f)
+		}
+		if m := got["111111111111"]; !strings.Contains(m, "management") || !strings.Contains(m, "management-aws") ||
+			strings.Index(m, "management\"") > strings.Index(m, "management-aws") {
+			t.Errorf("message %q should name both names, the taxonomy's first", m)
+		}
+	})
+	t.Run("the LZ equals its management account", func(t *testing.T) {
+		tax := parseTaxonomy(t, fmt.Sprintf(withLZRefName("management-aws"), ""))
+		if f := findCode(Map(tax, append(resolveInventory(), mgmt)), "ref-name-mismatch"); len(f) != 0 {
+			t.Fatalf("unexpected %v", f)
+		}
+	})
+	t.Run("the management account is not discovered", func(t *testing.T) {
+		tax := parseTaxonomy(t, fmt.Sprintf(withLZRefName("management"), ""))
+		if f := findCode(Map(tax, resolveInventory()), "ref-name-mismatch"); len(f) != 0 {
+			t.Fatalf("unexpected %v", f)
+		}
+	})
+	t.Run("an entry that matches no OU gives ou-not-found and no mismatch", func(t *testing.T) {
+		tax := parseTaxonomy(t, fmt.Sprintf(resolveTaxonomy, "      - { code: gone, name: Gone, path: /Gone, ref_name: Whatever }\n"))
+		out := Map(tax, resolveInventory())
+		if len(findCode(out, "ref-name-mismatch")) != 0 || len(findCode(out, "ou-not-found")) != 1 {
+			t.Fatalf("findings = %v", filterKind(out, "finding"))
+		}
+	})
+	t.Run("allocation keeps the discovered account name", func(t *testing.T) {
+		tax := parseTaxonomy(t, fmt.Sprintf(resolveTaxonomy, "      - code: prod\n        name: Prod\n        path: /Workloads/Checkout/Prod\n        accounts:\n          - { code: chk-prod, name: Renamed, ref_id: \"200000000001\", ref_name: other }\n"))
+		out := Map(tax, resolveInventory())
+		if a := filterKind(out, "allocation"); len(a) != 1 || a[0]["account_name"] != "chk-prod" {
+			t.Fatalf("allocations = %v", a)
+		}
+		if f := findCode(out, "ref-name-mismatch"); len(f) != 1 || f[0]["subject"] != "200000000001" {
+			t.Fatalf("findings = %v", filterKind(out, "finding"))
+		}
+	})
+}

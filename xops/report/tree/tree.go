@@ -18,13 +18,15 @@ type Doc struct {
 
 // Node is one LZ, OU or account in the tree. Field order is the order in the YAML.
 type Node struct {
-	Type   string `yaml:"type"`
-	Code   string `yaml:"code"`
-	Name   string `yaml:"name"`
-	URN    string `yaml:"urn"`
-	RefID  string `yaml:"ref_id"`
-	Alias  string `yaml:"alias,omitempty"`
-	Status string `yaml:"status,omitempty"`
+	Type string `yaml:"type"`
+	Code string `yaml:"code"`
+	Name string `yaml:"name"`
+	// RefName is the name the cloud uses (D-070); Name is the tenant's.
+	RefName string `yaml:"ref_name"`
+	URN     string `yaml:"urn"`
+	RefID   string `yaml:"ref_id"`
+	Alias   string `yaml:"alias,omitempty"`
+	Status  string `yaml:"status,omitempty"`
 	// JoinedAt and JoinedMethod are an account's (D-055); they are left out when empty.
 	JoinedAt     string  `yaml:"joined_at,omitempty"`
 	JoinedMethod string  `yaml:"joined_method,omitempty"`
@@ -52,7 +54,7 @@ func Build(tenant, source string, recs []record.Record) (Doc, error) {
 		}
 		e := &entry{
 			node: &Node{
-				Type: str(r, "type"), Code: str(r, "code"), Name: str(r, "name"), URN: str(r, "urn"),
+				Type: str(r, "type"), Code: str(r, "code"), Name: str(r, "name"), RefName: str(r, "ref_name"), URN: str(r, "urn"),
 				RefID: str(r, "ref_id"), Alias: str(r, "alias"), Status: str(r, "status"),
 				JoinedAt: str(r, "joined_at"), JoinedMethod: str(r, "joined_method"),
 			},
@@ -177,6 +179,7 @@ type TaxonomyLZConn struct {
 	Code              string            `yaml:"code"`
 	URN               string            `yaml:"urn"`
 	Name              string            `yaml:"name"`
+	RefName           string            `yaml:"ref_name"`
 	Alias             string            `yaml:"alias,omitempty"`
 	CSP               string            `yaml:"csp"`
 	Currency          string            `yaml:"currency"`
@@ -189,6 +192,7 @@ type TaxonomyOUPath struct {
 	Code     string             `yaml:"code"`
 	URN      string             `yaml:"urn"`
 	Name     string             `yaml:"name"`
+	RefName  string             `yaml:"ref_name"`
 	Alias    string             `yaml:"alias,omitempty"`
 	RefID    string             `yaml:"ref_id"`
 	Path     string             `yaml:"path"`
@@ -196,11 +200,12 @@ type TaxonomyOUPath struct {
 }
 
 type TaxonomyAccount struct {
-	Code  string `yaml:"code"`
-	URN   string `yaml:"urn"`
-	Name  string `yaml:"name"`
-	Alias string `yaml:"alias,omitempty"`
-	RefID string `yaml:"ref_id"`
+	Code    string `yaml:"code"`
+	URN     string `yaml:"urn"`
+	Name    string `yaml:"name"`
+	RefName string `yaml:"ref_name"`
+	Alias   string `yaml:"alias,omitempty"`
+	RefID   string `yaml:"ref_id"`
 }
 
 // BuildTaxonomy builds the taxonomy lz_conns structure from node records.
@@ -264,11 +269,12 @@ func BuildTaxonomy(tenant, source string, recs []record.Record) (TaxonomyDoc, er
 		var accounts []*TaxonomyAccount
 		for _, a := range accs {
 			accounts = append(accounts, &TaxonomyAccount{
-				Code:  str(a, "code"),
-				URN:   str(a, "urn"),
-				Name:  str(a, "name"),
-				Alias: str(a, "alias"),
-				RefID: str(a, "ref_id"),
+				Code:    str(a, "code"),
+				URN:     str(a, "urn"),
+				Name:    str(a, "name"),
+				RefName: str(a, "ref_name"),
+				Alias:   str(a, "alias"),
+				RefID:   str(a, "ref_id"),
 			})
 		}
 
@@ -276,6 +282,7 @@ func BuildTaxonomy(tenant, source string, recs []record.Record) (TaxonomyDoc, er
 			Code:     ouCode,
 			URN:      str(ouNode, "urn"),
 			Name:     ouName,
+			RefName:  str(ouNode, "ref_name"),
 			Alias:    str(ouNode, "alias"),
 			RefID:    str(ouNode, "ref_id"),
 			Path:     str(ouNode, "path"),
@@ -298,6 +305,7 @@ func BuildTaxonomy(tenant, source string, recs []record.Record) (TaxonomyDoc, er
 		Code:              lzCode,
 		URN:               str(lzRecord, "urn"),
 		Name:              lzName,
+		RefName:           str(lzRecord, "ref_name"),
 		Alias:             str(lzRecord, "alias"),
 		CSP:               csp,
 		Currency:          "USD",

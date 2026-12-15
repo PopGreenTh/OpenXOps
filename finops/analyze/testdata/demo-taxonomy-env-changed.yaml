@@ -34,34 +34,42 @@ lzs:
     name: Main
     csp: aws
     currency: USD
+    ref_name: management
     management_account: "111111111111"
     ou_paths:
       - code: checkout
         name: Checkout
+        ref_name: Checkout
         path: /Workloads/Checkout
         ref_urn_apps: [urn:tnt:testtnt:prj:shop:app:chk]
       - code: checkout-prod
         name: Prod
+        ref_name: Prod
         path: /Workloads/Checkout/Prod
         ref_urn_env: urn:tnt:testtnt:prj:shop:app:chk:env:nonprod
       - code: checkout-nonprod
         name: NonProd
+        ref_name: NonProd
         path: /Workloads/Checkout/NonProd
         ref_urn_env: urn:tnt:testtnt:prj:shop:app:chk:env:nonprod
       - code: payments
         name: Payments
+        ref_name: Payments
         path: /Workloads/Payments
         ref_urn_apps: [urn:tnt:testtnt:prj:pay:app:pay]
       - code: payments-prod
         name: Prod
+        ref_name: Prod
         path: /Workloads/Payments/Prod
         ref_urn_env: urn:tnt:testtnt:prj:pay:app:pay:env:prod
       - code: payments-nonprod
         name: NonProd
+        ref_name: NonProd
         path: /Workloads/Payments/NonProd
         ref_urn_env: urn:tnt:testtnt:prj:pay:app:pay:env:nonprod
       - code: root
         name: Root
+        ref_name: Root
         path: /
         accounts:
           # The mock cost has rows for an account outside the inventory. Its URN holds this code
@@ -69,10 +77,12 @@ lzs:
           - { code: outside-inventory, name: Outside the inventory, ref_id: "299999999999" }
       - code: shared
         name: Shared
+        ref_name: Shared
         path: /Shared
         accounts:
           - code: shared-platform
             name: shared-platform
+            ref_name: shared-platform
             ref_id: "200000000002"
             ref_urn_apps: [urn:tnt:testtnt:prj:shop:app:chk, urn:tnt:testtnt:prj:pay:app:pay]
             ref_urn_env: urn:tnt:testtnt:prj:shop:app:chk:env:prod

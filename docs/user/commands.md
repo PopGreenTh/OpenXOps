@@ -170,8 +170,10 @@ and it must have exactly one LZ), `--from-accounts FILE` or stdin.
 **Reads:** `ou` and `account` records. Every one's `management_account` must be the LZ's, or the
 command stops with the file (or `stdin`), the line and both accounts.
 
-**Writes:** only `node` records: the LZ node, then the OU nodes sorted by `urn`, then the account
-nodes sorted by `urn`. Input records are not passed through. The same input gives the same output.
+**Writes:** the `node` records: the LZ node, then the OU nodes sorted by `urn`, then the account
+nodes sorted by `urn`, then any `ref-name-mismatch` findings. Input records are not passed through.
+The same input gives the same output. A node's `name` is the tenant's, and `ref_name` the cloud's
+([taxonomy.md](taxonomy.md#cloud-names-d-070)).
 Every node has a non-empty `code`, `urn` and `name` ([records.md](records.md#node)). From
 WO-0206-A the account `code` is its `wkl` id, the OU URN uses the path, and `ref_id` stays the
 cloud id (D-071).
@@ -196,8 +198,8 @@ go run ./xops enrich lz-tree --tenant testtnt --taxonomy xops/enrich/testdata/de
 
 ## `xops report tree`
 
-Write the `node` records as a nested YAML document. Each node shows `type`, `code`, `name`, `urn`
-and `ref_id`, then `alias` when it has one (D-056, D-057).
+Write the `node` records as a nested YAML document. Each node shows `type`, `code`, `name`, `ref_name`,
+`urn` and `ref_id`, then `alias` when it has one (D-056, D-057, D-070).
 
 **Formats:**
 - `--format tree` (default): Human-readable tree view with the LZ at the top and every node's `children`

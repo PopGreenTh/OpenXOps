@@ -36,6 +36,7 @@ func Map(t taxonomy.Taxonomy, recs []record.Record) []record.Record {
 		findings = append(findings, f...)
 	}
 	findings = append(findings, r.staleAccountEntries()...)
+	findings = append(findings, r.lzRefNameMismatches()...)
 
 	byAcct := map[string][]record.Record{}
 	for _, a := range allocations {

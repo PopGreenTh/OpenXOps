@@ -8,6 +8,7 @@ import (
 
 	"github.com/PopGreenTh/OpenXOps/record"
 	"github.com/PopGreenTh/OpenXOps/record/taxonomy"
+	"github.com/PopGreenTh/OpenXOps/xops/report/tree"
 )
 
 // baseTaxonomy is a valid nested taxonomy: two Apps in two projects, one LZ with one OU entry and
@@ -619,5 +620,27 @@ func TestValidateWrittenOUAndAccountURNs(t *testing.T) {
 				t.Fatalf("want one error with subject %q, got %v", tc.subject, f)
 			}
 		})
+	}
+}
+
+// TestScaffoldValidates checks that the taxonomy scaffold of the mock tree, which carries the
+// cloud's names (D-070), loads and has no error finding.
+func TestScaffoldValidates(t *testing.T) {
+	nodes, err := record.ReadFile(filepath.Join("..", "..", "xops", "enrich", "testdata", "demo-tree.jsonl"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := tree.BuildTaxonomy("testtnt", "demo-tree.jsonl", nodes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := tree.MarshalTaxonomy(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range validateBody(t, string(data)) {
+		if f["severity"] == "error" {
+			t.Errorf("scaffold: %v", f)
+		}
 	}
 }
