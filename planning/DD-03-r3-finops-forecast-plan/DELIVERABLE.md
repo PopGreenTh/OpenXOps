@@ -27,7 +27,7 @@ xops   report urn-lookup  --tenant T --taxonomy taxonomy.yaml --from-node tree.j
 
 | Work Item | Capability | Work Orders |
 |---|---|---|
-| [WI-0301](WI-0301-Service-Category.md) | `service_categories` in the taxonomy; `geo` and `sct` in the cost URNs (D-064) | A |
+| [WI-0301](WI-0301-Service-Category.md) | `service_categories` in the taxonomy; `geo` and `cat` in the cost URNs (D-064, D-071) | A |
 | [WI-0302](WI-0302-Plan-Lines.md) | `finops sense plan-lines`: plan and manual forecast from Directus (D-062, D-063, D-065) | A |
 | [WI-0303](WI-0303-Forecast.md) | `finops analyze forecast`: the run-rate forecast (D-062, D-063), reference cases | A |
 | [WI-0304](WI-0304-Variance.md) | `finops analyze variance` and the plan-vs-actual sheet (D-062, D-065), reference cases | A, B |
@@ -59,7 +59,7 @@ node:
 | `line_id` | the Directus row id | the Directus row id; `""` for `runrate` |
 | `month_start`, `period` | `2026-11-01`, `2026-11` | same |
 | `business_unit_urn`, `cost_center_urn`, `project_urn`, `app_urn`, `environment_urn`, `account_urn`, `service_category_urn`, `service_urn` | the node and the columns above it; those below `""` (D-065) | same |
-| `node_urn`, `node_type` | the deepest URN given and its type (`app`, `acc`, `svc`…) | same |
+| `node_urn`, `node_type` | the deepest URN given and its type (`app`, `wkl`, `svc`…) | same |
 | `service_category`, `service` | codes, or `""` | same |
 | `currency`, `metric` | `USD`, `UnblendedCost` | same |
 | `amount` | the month | the month |
@@ -85,7 +85,7 @@ node are checked against the taxonomy when the line is read (WI-0302); they neve
 3. Every reference case under `finops/analyze/forecast/testdata/cases/` and
    `finops/analyze/variance/testdata/cases/` passes, unchanged.
 4. On the mock, every `cost` record's `service_urn` has the shape
-   `<account_urn>:geo:global:sct:<category>:svc:<service>`, and every `map` and `share`
+   `<account_urn>:geo:global:cat:<category>:svc:<service code>`, and every `map` and `share`
    reference case still passes.
 5. A plan line naming a URN the taxonomy doesn't hold, or contradicting it, never reaches the
    output; it gives a finding.

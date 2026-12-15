@@ -160,7 +160,9 @@ outputs flat cloud provider inventory records, `lz-tree` resolves them into a st
 URN-addressable tree linked by `parent_urn`, attaching any node `alias` from the taxonomy (an OU entry's by its `ref_id`, else its `path`; an
 account entry's by its `ref_id`).
 The LZ is the taxonomy's one LZ (D-052). URNs are built as `finops enrich map` builds `lz_urn`, `ou_urn`
-and `account_urn`, so the two agree.
+and `account_urn`, so the two agree. From WO-0206-A (D-071) the tree is `dom` › `lzc` › `org` ›
+`wkl`: the OU segment is the path, and the account segment is the slugged name plus the account id.
+Until that Work Order merges, the command writes `lzc`, `org` and `acc` as Release 1 did.
 
 **Flags:** `--tenant ID` (required), `--taxonomy FILE` (required; its `tenant` must be `--tenant`
 and it must have exactly one LZ), `--from-accounts FILE` or stdin.
@@ -170,19 +172,19 @@ command stops with the file (or `stdin`), the line and both accounts.
 
 **Writes:** only `node` records: the LZ node, then the OU nodes sorted by `urn`, then the account
 nodes sorted by `urn`. Input records are not passed through. The same input gives the same output.
-Every node has a non-empty `code`, `urn` and `name` ([records.md](records.md#node)): the `code` is
-the LZ code or, for an OU or account, the `code` of its taxonomy entry when listed, else the slug of
-its name (`hub-sit`, `root`), and `ref_id` is the id of the cloud resource (D-056, D-059).
+Every node has a non-empty `code`, `urn` and `name` ([records.md](records.md#node)). From
+WO-0206-A the account `code` is its `wkl` id, the OU URN uses the path, and `ref_id` stays the
+cloud id (D-071).
 
-- A node whose `urn` breaks the URN rule (`^[a-z0-9.:+=@_/-]{11,250}$`), or that has an empty
+- A node whose cloud URN breaks `^[a-z0-9.:+=@_/-]{11,353}$`, or a segment that breaks
+  `^[a-z0-9.+=@_/-]{3,30}$`, or that has an empty
   `code` or `name`, stops the command, naming the node. Nothing is written.
 - Two OUs, or two accounts, with one URN stop the command with both OU paths or both account ids
   (two unlisted OUs named `Prod` under different parents; two accounts of one name in one OU).
   List one of them under `ou_paths` or `accounts` with a `code` of its own. `finops enrich map`
   stops the same way.
-- A `code` that breaks the code rule (`^[A-Za-z0-9.+=@_-]{3,50}$`) is kept as it is, and a
-  warning naming the node goes to stderr. An OU named `IT` slugs to `it`, which is two characters:
-  its node has `code: it`, the URN segment `it`, and one warning.
+- A cloud segment that breaks the id rule stops the command with `urn-id-invalid` (D-071). An
+  OU named `IT` slugs to `it`, which is two characters, so it does not become a URN segment.
 
 **Example:**
 

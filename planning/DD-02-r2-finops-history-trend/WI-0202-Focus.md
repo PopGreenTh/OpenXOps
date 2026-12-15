@@ -31,7 +31,8 @@ works unchanged. FOCUS is opt-in; `aws-cost` stays the default (D-035).
 - Every input `focus_file` record passes through after the output (pass-through rule).
 - Every record it writes has `tenant` (`--tenant`); a `focus_file` record of another tenant stops
   the command, as WI-0109 says. `service_urn` and the other URN fields are `map`'s to add; the
-  region doesn't enter `service_urn` until Release 3 ([D-064](../DECISIONS.md#d-064)).
+  region doesn't enter `service_urn` until Release 3 ([D-064](../DECISIONS.md#d-064),
+  [D-071](../DECISIONS.md#d-071)).
 
 ### `finops sense aws-focus --tenant ID --taxonomy FILE [--lz CODE] [--from P] [--to P] [--refresh] [--profile P] [--mock]`
 

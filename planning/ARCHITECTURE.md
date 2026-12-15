@@ -75,7 +75,7 @@ Commands know nothing about each other. They agree only on records
 | `project_tag_cost` | `finops sense aws-cost` | `map` (checks it, then drops it) | account × Project tag × period | [WI-0103](DD-01-r1-finops-aws/WI-0103-Aws-Cost.md#records) |
 | `cost` | `finops sense aws-cost`; fields added by `map` and `share` | `map`, `share`, `changes`, `report` | account × service × App tag × period | [WI-0103](DD-01-r1-finops-aws/WI-0103-Aws-Cost.md#records) |
 | `allocation` | `finops enrich map` | `share`, `changes` | account × App | [WI-0104](DD-01-r1-finops-aws/WI-0104-Enrich-Map.md#finops-enrich-map---taxonomy-file---from-accounts-file---from-cost-file) |
-| `node` | `xops enrich lz-tree` | `xops report tree` | LZ, OU or account in the cloud tree | [WI-0110](DD-01-r1-finops-aws/WI-0110-Lz-Tree.md) |
+| `node` | `xops enrich lz-tree` | `xops report tree` | domain, LZ, OU or account in the cloud tree (D-071). Release 1 writes the LZ, OU and account | [WI-0110](DD-01-r1-finops-aws/WI-0110-Lz-Tree.md) |
 | `change` | `finops analyze changes` | `report` | difference between two `map` outputs | [WI-0107](DD-01-r1-finops-aws/WI-0107-Analyze-Changes.md#contracts) |
 | `finding` | any command | `report` | problem found | [WI-0101](DD-01-r1-finops-aws/WI-0101-Skeleton.md#records-d-006) |
 
@@ -91,7 +91,23 @@ aws-cost : tenant account_id service app_tag period metric amount currency estim
 
 After `share`, every `cost` record carries nine URNs: `lz_urn`, `ou_urn`, `account_urn`,
 `service_urn`, `business_unit_urn`, `cost_center_urn`, `project_urn`, `app_urn` and
-`environment_urn` ([WI-0109](DD-01-r1-finops-aws/WI-0109-Tenant-Urn.md)).
+`environment_urn` ([WI-0109](DD-01-r1-finops-aws/WI-0109-Tenant-Urn.md)). The four cloud URNs
+follow [D-071](DECISIONS.md#d-071) from
+[WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md):
+
+| Field | URN |
+|---|---|
+| `lz_urn` | `urn:tnt:<tenant>:dom:<domain>:lzc:<lz>` |
+| `ou_urn` | `<lz_urn>:org:<ou path>` |
+| `account_urn` | `<ou_urn>:wkl:<slugged name>-<account id>` |
+| `service_urn` | `<account_urn>:svc:<service code>` |
+
+Each segment matches `^[a-z0-9.+=@_/-]{3,30}$`, and the whole cloud URN is at most 353
+characters. `geo` and `cat` are inserted between the account and the service in Release 3
+([WI-0301](DD-03-r3-finops-forecast-plan/WI-0301-Service-Category.md)); `grs` and `usg` follow
+the service when those levels are built. A cost row's URN stops at the deepest level it has.
+Release 1's merged commands still write `lzc` / `org:<OU code>` / `acc:<account code>` until
+WO-0206-A.
 
 ## 4. Release 1 data flow
 
@@ -116,7 +132,10 @@ flowchart LR
 
 `lz-tree` and `report tree` show the cloud tree as URNs before any cost is mapped, and can
 scaffold the taxonomy's `lz_conns` block from a real Organization
-([D-054](DECISIONS.md#d-054)).
+([D-054](DECISIONS.md#d-054)). From WO-0206-A the tree is `dom` › `lzc` › `org` › `wkl`
+([D-071](DECISIONS.md#d-071)): the OU id is its path, and the account id is the slugged name
+plus the account id. `geo`, `cat`, `svc`, `grs` and `usg` are cost levels under the account,
+not inventory nodes.
 
 The same pipeline runs offline with `--mock` on every Sense command. That is release
 criterion 2 in [DD-01](DD-01-r1-finops-aws/DELIVERABLE.md#release-criteria).
@@ -131,14 +150,18 @@ in `record/taxonomy/` reads it for every command ([D-058](DECISIONS.md#d-058)).
 tenant
 ├─ business_units ─► cost_centers                           (Business Value)
 ├─ projects ─► apps ─► environments                         (Project Component; an App points at its CostCenter)
-└─ lzs ─► ou_paths ─► accounts                              (Cloud; one LZ per tenant, D-052)
+└─ domain ─► lzs ─► ou_paths ─► accounts                    (Cloud; one domain and one LZ per tenant, D-052, D-071)
 ```
 
-- **Codes and URNs** ([D-046](DECISIONS.md#d-046), [D-056](DECISIONS.md#d-056)). Every node
-  has a `code` (3 to 50 characters, `A-Za-z0-9.+=@_-`) and a `name`. Its URN is built from
-  the codes on its path, lowercased: `urn:tnt:testtnt:prj:shop:app:chk:env:prod`. Cloud URNs
-  use the OU's and account's own codes, `…:lzc:main:org:checkout-prod:acc:chk-prod`; two nodes
-  with one URN is an error ([D-059](DECISIONS.md#d-059)).
+- **Codes and URNs** ([D-046](DECISIONS.md#d-046), [D-056](DECISIONS.md#d-056),
+  [D-071](DECISIONS.md#d-071)). A taxonomy code is 3 to 50 characters, `A-Za-z0-9.+=@_-`.
+  A Project Component URN is built from those codes, lowercased:
+  `urn:tnt:testtnt:prj:shop:app:chk:env:prod`. A cloud URN segment is
+  `^[a-z0-9.+=@_/-]{3,30}$`, and the cloud tree is `tnt › dom › lzc › org › wkl › geo › cat ›
+  svc › grs › usg`. The OU segment is its path, and the account segment is the account name
+  plus its id (`wkl:production-app1-111222333444`). Two nodes with one URN is an error
+  ([D-059](DECISIONS.md#d-059)). Release 1's merged commands still emit the earlier cloud URN
+  until [WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md).
 - **The mapping wins over tags** ([D-009](DECISIONS.md#d-009)). An account's App and
   Environment come from the taxonomy, through `ref_urn_apps` and `ref_urn_env` on its account
   or OU entry. A `Project` tag that disagrees only raises a finding.
@@ -231,8 +254,8 @@ shapes the design was built for:
 | Term | Meaning |
 |---|---|
 | Tenant | One customer or organization; one taxonomy and its own records; from Release 2, its own history under `data/history/<tenant>/` |
-| Code | A node's short id in the taxonomy; lowercased, it is one segment of a URN |
-| URN | A node's full name, `urn:tnt:<tenant>:…`, in one of three hierarchies: Business Value, Project Component, Cloud |
+| Code | A node's short id in the taxonomy (D-056). A cloud URN segment is `^[a-z0-9.+=@_/-]{3,30}$` (D-071) |
+| URN | A node's full name, `urn:tnt:<tenant>:…`, in one of three hierarchies: Business Value, Project Component, Cloud. The cloud hierarchy is `dom › lzc › org › wkl › geo › cat › svc › grs › usg` (D-071) |
 | LZ | Landing zone: one cloud organization, identified by its management account |
 | OU | Organizational unit in AWS Organizations; named by ID (`ou-…`) or path (`/Workloads/Checkout`) |
 | Shared account | An account whose taxonomy entry lists two or more Apps; `share` splits its cost |
