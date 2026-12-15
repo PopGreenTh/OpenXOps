@@ -50,8 +50,8 @@ One collection, `finops_lines` by default, one row per month and node:
 ### Service URNs
 
 `plan-lines` builds the two service URNs from the row, as `map` does for `cost` (WI-0301):
-`service_category_urn` = `<account_urn>:geo:global:sct:<service_category>`, and `service_urn` =
-`<service_category_urn>:svc:<slug of service>`. A row with `service_category` and no
+`service_category_urn` = `<account_urn>:geo:global:cat:<service_category>`, and `service_urn` =
+`<service_category_urn>:svc:<service code>`. A row with `service_category` and no
 `account_urn`, or `service` and no `service_category`, is `plan-line-hierarchy`. So is a
 `service` the taxonomy files under another category.
 
@@ -60,7 +60,7 @@ One collection, `finops_lines` by default, one row per month and node:
 | Code | Severity | When | Subject |
 |---|---|---|---|
 | `plan-line-no-node` | error | every URN column, `service_category` and `service` are empty | the row id |
-| `plan-line-urn-unknown` | error | a URN names no node: the taxonomy for business and project nodes, the `--from-node` file for `lzc`, `org` and `acc` nodes (without it, cloud URNs are only checked for form); a `service_category` the taxonomy lacks | the row id and the URN or code |
+| `plan-line-urn-unknown` | error | a URN names no node: the taxonomy for business and project nodes, the `--from-node` file for `dom`, `lzc`, `org` and `wkl` nodes (without it, cloud URNs are only checked for form); a `service_category` the taxonomy lacks | the row id and the URN or code |
 | `plan-line-hierarchy` | error | the columns disagree with the taxonomy or with each other: an App not under the Project given, a CostCenter that isn't the App's, a BusinessUnit that isn't the Project's, a deeper URN not under a shallower one | the row id |
 | `plan-line-duplicate` | error | two rows with the same `line_type`, month, node, metric and currency; both are dropped | both row ids |
 | `plan-line-bad-value` | error | an unknown `line_type`, a `month_start` that isn't the first of a month, a non-numeric `amount` | the row id |

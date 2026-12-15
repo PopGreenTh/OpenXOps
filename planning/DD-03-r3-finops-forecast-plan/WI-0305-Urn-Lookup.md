@@ -13,14 +13,14 @@ project trees come from the taxonomy, the cloud tree from the `node` records `lz
 - **Rows**, one per node, in this order:
   - the business tree: `bzu`, `cct`;
   - the project tree: `prj`, `app`, `env`;
-  - the service categories: `sct`, one per category in `service_categories`, plus `other`;
-  - the cloud tree from `--from-node`: `lzc`, `org`, `acc`.
+  - the service categories: `cat`, one per category in `service_categories`, plus `other`;
+  - the cloud tree from `--from-node`: `dom`, `lzc`, `org`, `wkl`.
 
   Without `--from-node`, only the LZ from the taxonomy is listed for the cloud tree.
 - **Columns:** `tenant`, `urn`, `type`, `code`, `name`, `parent_urn`, `ref_bu_urn` (a Project's
   BusinessUnit), `ref_cct_urn` (an App's CostCenter), `ref_id` (a cloud node's AWS id), `alias`.
   A column that doesn't apply is empty.
-- An `sct` row has no account, so its `urn` is `""` and its `code` is the category. A line
+- A `cat` row has no account, so its `urn` is `""` and its `code` is the category. A line
   names it in its `service_category` field, and `plan-lines` builds the URN from the line's
   account (WI-0302).
 - `--format` is `csv` (default) or `json` (an array of objects with the same keys). Report

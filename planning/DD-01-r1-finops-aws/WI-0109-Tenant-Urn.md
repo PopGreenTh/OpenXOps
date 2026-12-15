@@ -76,6 +76,9 @@ These amend the Contracts of WI-0101 to WI-0107. Where they disagree, this file 
 
 ### URNs (D-046)
 
+[D-071](../DECISIONS.md#d-071) is the cloud URN from WO-0206-A on. The tables in this Work Item
+are the URNs Release 1 built.
+
 `urn:tnt:<tenant>` followed by `:<type>:<id>` for each level. Release 1 builds these (`<t>` is
 the tenant):
 

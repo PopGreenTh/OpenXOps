@@ -131,14 +131,18 @@ in `record/taxonomy/` reads it for every command ([D-058](DECISIONS.md#d-058)).
 tenant
 ├─ business_units ─► cost_centers                           (Business Value)
 ├─ projects ─► apps ─► environments                         (Project Component; an App points at its CostCenter)
-└─ lzs ─► ou_paths ─► accounts                              (Cloud; one LZ per tenant, D-052)
+└─ domain ─► lzs ─► ou_paths ─► accounts                    (Cloud; one domain and one LZ per tenant, D-052, D-071)
 ```
 
-- **Codes and URNs** ([D-046](DECISIONS.md#d-046), [D-056](DECISIONS.md#d-056)). Every node
-  has a `code` (3 to 50 characters, `A-Za-z0-9.+=@_-`) and a `name`. Its URN is built from
-  the codes on its path, lowercased: `urn:tnt:testtnt:prj:shop:app:chk:env:prod`. Cloud URNs
-  use the OU's and account's own codes, `…:lzc:main:org:checkout-prod:acc:chk-prod`; two nodes
-  with one URN is an error ([D-059](DECISIONS.md#d-059)).
+- **Codes and URNs** ([D-046](DECISIONS.md#d-046), [D-056](DECISIONS.md#d-056),
+  [D-071](DECISIONS.md#d-071)). A taxonomy code is 3 to 50 characters, `A-Za-z0-9.+=@_-`.
+  A Project Component URN is built from those codes, lowercased:
+  `urn:tnt:testtnt:prj:shop:app:chk:env:prod`. A cloud URN segment is
+  `^[a-z0-9.+=@_/-]{3,30}$`, and the cloud tree is `tnt › dom › lzc › org › wkl › geo › cat ›
+  svc › grs › usg`. The OU segment is its path, and the account segment is the account name
+  plus its id (`wkl:production-app1-111222333444`). Two nodes with one URN is an error
+  ([D-059](DECISIONS.md#d-059)). Release 1's merged commands still emit the earlier cloud URN
+  until [WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md).
 - **The mapping wins over tags** ([D-009](DECISIONS.md#d-009)). An account's App and
   Environment come from the taxonomy, through `ref_urn_apps` and `ref_urn_env` on its account
   or OU entry. A `Project` tag that disagrees only raises a finding.
@@ -231,8 +235,8 @@ shapes the design was built for:
 | Term | Meaning |
 |---|---|
 | Tenant | One customer or organization; one taxonomy and its own records; from Release 2, its own history under `data/history/<tenant>/` |
-| Code | A node's short id in the taxonomy; lowercased, it is one segment of a URN |
-| URN | A node's full name, `urn:tnt:<tenant>:…`, in one of three hierarchies: Business Value, Project Component, Cloud |
+| Code | A node's short id in the taxonomy (D-056). A cloud URN segment is `^[a-z0-9.+=@_/-]{3,30}$` (D-071) |
+| URN | A node's full name, `urn:tnt:<tenant>:…`, in one of three hierarchies: Business Value, Project Component, Cloud. The cloud hierarchy is `dom › lzc › org › wkl › geo › cat › svc › grs › usg` (D-071) |
 | LZ | Landing zone: one cloud organization, identified by its management account |
 | OU | Organizational unit in AWS Organizations; named by ID (`ou-…`) or path (`/Workloads/Checkout`) |
 | Shared account | An account whose taxonomy entry lists two or more Apps; `share` splits its cost |

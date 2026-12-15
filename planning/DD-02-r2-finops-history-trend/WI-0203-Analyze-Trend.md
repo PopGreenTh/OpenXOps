@@ -26,8 +26,9 @@ the file and line. Writes `trend` records, then findings, then the input records
   field is its URN ([D-067](../DECISIONS.md#d-067)): `urn:tnt:testtnt:prj:shop:app:chk`. A `cost`
   record counts towards one node at every level.
 - Without a region level, a service node's URN is the `cost` record's `service_urn`
-  (`<account_urn>:svc:<slug>`). With one, the region sits between them, as in the cloud tree
-  (D-046, [D-064](../DECISIONS.md#d-064)).
+  (`<account_urn>:svc:<service code>`). With one, the region sits between them, as in the cloud
+  tree (D-046, [D-064](../DECISIONS.md#d-064)). From WO-0206-A the account URN is the
+  [D-071](../DECISIONS.md#d-071) `wkl` URN, and a service id that breaks the id rule is not used.
 - Nodes are kept apart by `metric` and `currency`, never summed across them.
 
 ### Trend records

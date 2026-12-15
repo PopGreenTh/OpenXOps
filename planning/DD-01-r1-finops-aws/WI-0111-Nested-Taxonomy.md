@@ -128,6 +128,9 @@ The steps of WI-0104 *Resolution*, with these changes:
 
 ### Cloud URNs (D-059)
 
+[D-071](../DECISIONS.md#d-071) replaces this shape from WO-0206-A: `dom` above `lzc`, the OU
+path in `org`, and `wkl` as the account name plus its id. This section is what Release 1 built.
+
 | Field / node | URN |
 |---|---|
 | `ou_urn`, OU node | `urn:tnt:<t>:lzc:<lz>:org:<OU code>`; the root is `org:root` |
