@@ -75,7 +75,7 @@ Commands know nothing about each other. They agree only on records
 | `project_tag_cost` | `finops sense aws-cost` | `map` (checks it, then drops it) | account × Project tag × period | [WI-0103](DD-01-r1-finops-aws/WI-0103-Aws-Cost.md#records) |
 | `cost` | `finops sense aws-cost`; fields added by `map` and `share` | `map`, `share`, `changes`, `report` | account × service × App tag × period | [WI-0103](DD-01-r1-finops-aws/WI-0103-Aws-Cost.md#records) |
 | `allocation` | `finops enrich map` | `share`, `changes` | account × App | [WI-0104](DD-01-r1-finops-aws/WI-0104-Enrich-Map.md#finops-enrich-map---taxonomy-file---from-accounts-file---from-cost-file) |
-| `node` | `xops enrich lz-tree` | `xops report tree` | LZ, OU or account in the cloud tree | [WI-0110](DD-01-r1-finops-aws/WI-0110-Lz-Tree.md) |
+| `node` | `xops enrich lz-tree` | `xops report tree` | domain, LZ, OU or account in the cloud tree (D-071). Release 1 writes the LZ, OU and account | [WI-0110](DD-01-r1-finops-aws/WI-0110-Lz-Tree.md) |
 | `change` | `finops analyze changes` | `report` | difference between two `map` outputs | [WI-0107](DD-01-r1-finops-aws/WI-0107-Analyze-Changes.md#contracts) |
 | `finding` | any command | `report` | problem found | [WI-0101](DD-01-r1-finops-aws/WI-0101-Skeleton.md#records-d-006) |
 
@@ -91,7 +91,23 @@ aws-cost : tenant account_id service app_tag period metric amount currency estim
 
 After `share`, every `cost` record carries nine URNs: `lz_urn`, `ou_urn`, `account_urn`,
 `service_urn`, `business_unit_urn`, `cost_center_urn`, `project_urn`, `app_urn` and
-`environment_urn` ([WI-0109](DD-01-r1-finops-aws/WI-0109-Tenant-Urn.md)).
+`environment_urn` ([WI-0109](DD-01-r1-finops-aws/WI-0109-Tenant-Urn.md)). The four cloud URNs
+follow [D-071](DECISIONS.md#d-071) from
+[WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md):
+
+| Field | URN |
+|---|---|
+| `lz_urn` | `urn:tnt:<tenant>:dom:<domain>:lzc:<lz>` |
+| `ou_urn` | `<lz_urn>:org:<ou path>` |
+| `account_urn` | `<ou_urn>:wkl:<slugged name>-<account id>` |
+| `service_urn` | `<account_urn>:svc:<service code>` |
+
+Each segment matches `^[a-z0-9.+=@_/-]{3,30}$`, and the whole cloud URN is at most 353
+characters. `geo` and `cat` are inserted between the account and the service in Release 3
+([WI-0301](DD-03-r3-finops-forecast-plan/WI-0301-Service-Category.md)); `grs` and `usg` follow
+the service when those levels are built. A cost row's URN stops at the deepest level it has.
+Release 1's merged commands still write `lzc` / `org:<OU code>` / `acc:<account code>` until
+WO-0206-A.
 
 ## 4. Release 1 data flow
 
@@ -116,7 +132,10 @@ flowchart LR
 
 `lz-tree` and `report tree` show the cloud tree as URNs before any cost is mapped, and can
 scaffold the taxonomy's `lz_conns` block from a real Organization
-([D-054](DECISIONS.md#d-054)).
+([D-054](DECISIONS.md#d-054)). From WO-0206-A the tree is `dom` › `lzc` › `org` › `wkl`
+([D-071](DECISIONS.md#d-071)): the OU id is its path, and the account id is the slugged name
+plus the account id. `geo`, `cat`, `svc`, `grs` and `usg` are cost levels under the account,
+not inventory nodes.
 
 The same pipeline runs offline with `--mock` on every Sense command. That is release
 criterion 2 in [DD-01](DD-01-r1-finops-aws/DELIVERABLE.md#release-criteria).
