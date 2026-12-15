@@ -48,10 +48,15 @@ func CheckManagement(source string, recs []record.Record, lz LZ) error {
 	return nil
 }
 
+// cmdLZTree names this command in the findings it writes.
+const cmdLZTree = "xops enrich lz-tree"
+
 // LZTree turns ou and account records into node records: the LZ node, then the OU nodes sorted by
 // urn, then the account nodes sorted by urn. URNs are built as finops enrich map builds lz_urn,
-// ou_urn and account_urn (D-059), by the same function, so the two agree. Other kinds in recs are
-// ignored.
+// ou_urn and account_urn (D-059), by the same function, so the two agree. Every node has the
+// tenant's `name` and the cloud's `ref_name` (D-070). A `ref_name` the taxonomy gives that differs
+// from the discovered name is kept, and a `ref-name-mismatch` finding follows the nodes, one per
+// node. Other kinds in recs are ignored.
 func LZTree(tenant string, lz LZ, recs []record.Record) []record.Record {
 	lzURN := urn.Tenant(tenant).Child(typeLZ, lz.Code)
 	ouOf := func(r record.Record) taxonomy.DiscoveredOU {
@@ -78,12 +83,31 @@ func LZTree(tenant string, lz LZ, recs []record.Record) []record.Record {
 		return taxonomy.DiscoveredOU{Path: path, Name: taxonomy.PathName(path)}
 	}
 
-	var ous, accs []record.Record
+	var ous, accs, findings []record.Record
+	mismatch := func(id string, n taxonomy.Names) {
+		if n.Mismatch {
+			f := record.Finding("warning", "ref-name-mismatch", id,
+				fmt.Sprintf("ref_name %q in the taxonomy differs from the name %q in the cloud; the taxonomy's is kept", n.Taxonomy, n.Discovered), cmdLZTree)
+			f["tenant"] = tenant
+			findings = append(findings, f)
+		}
+	}
+
+	var mgmtName string
+	for _, r := range recs {
+		if r.Kind() == "account" && str(r, "id") == lz.ManagementAccount {
+			mgmtName = str(r, "name")
+		}
+	}
+	lzNames := lz.Cloud.LZNames(mgmtName)
+	mismatch(lz.ManagementAccount, lzNames)
+
 	for _, r := range recs {
 		switch r.Kind() {
 		case "ou":
 			ou := ouOf(r)
-			name := ou.Name
+			names := lz.Cloud.OUNames(ou)
+			mismatch(ou.ID, names)
 			parent := lzURN
 			if ou.Path != "/" {
 				if p, ok := byID[str(r, "parent_id")]; ok {
@@ -96,8 +120,6 @@ func LZTree(tenant string, lz LZ, recs []record.Record) []record.Record {
 					}
 					parent = lz.Cloud.OUURN(lzURN, p)
 				}
-			} else if name == "" {
-				name = "Root"
 			}
 			alias := str(r, "alias")
 			if alias == "" && lz.OUAliases != nil {
@@ -107,33 +129,39 @@ func LZTree(tenant string, lz LZ, recs []record.Record) []record.Record {
 					alias = a
 				}
 			}
-			ous = append(ous, node(tenant, str(r, "csp"), typeOU, lz.Cloud.OUURN(lzURN, ou), parent, lz.Cloud.OUCode(ou), name, ou.ID, ou.Path, "", "", "", alias))
+			ous = append(ous, node(tenant, str(r, "csp"), typeOU, lz.Cloud.OUURN(lzURN, ou), parent, lz.Cloud.OUCode(ou), names.Name, names.RefName, ou.ID, ou.Path, "", "", "", alias))
 		case "account":
 			ou := ouAbove(r)
 			parent := lz.Cloud.OUURN(lzURN, ou)
 			acct := taxonomy.DiscoveredAccount{ID: str(r, "id"), Name: str(r, "name")}
+			names := lz.Cloud.AccountNames(acct)
+			mismatch(acct.ID, names)
 			alias := str(r, "alias")
 			if alias == "" && lz.AccountAliases != nil {
 				if a, ok := lz.AccountAliases[acct.ID]; ok {
 					alias = a
 				}
 			}
-			accs = append(accs, node(tenant, str(r, "csp"), typeAcc, lz.Cloud.AccountURN(lzURN, ou, acct), parent, lz.Cloud.AccountCode(acct), acct.Name, acct.ID, str(r, "ou_path"), str(r, "status"),
+			accs = append(accs, node(tenant, str(r, "csp"), typeAcc, lz.Cloud.AccountURN(lzURN, ou, acct), parent, lz.Cloud.AccountCode(acct), names.Name, names.RefName, acct.ID, str(r, "ou_path"), str(r, "status"),
 				str(r, "joined_at"), str(r, "joined_method"), alias))
 		}
 	}
 	sortByURN(ous)
 	sortByURN(accs)
 
-	out := []record.Record{node(tenant, lz.CSP, typeLZ, lzURN, "", lz.Code, lz.Name, lz.ManagementAccount, "", "", "", "", lz.Alias)}
+	sort.SliceStable(findings, func(i, j int) bool { return str(findings[i], "subject") < str(findings[j], "subject") })
+
+	out := []record.Record{node(tenant, lz.CSP, typeLZ, lzURN, "", lz.Code, lz.Name, lzNames.RefName, lz.ManagementAccount, "", "", "", "", lz.Alias)}
 	out = append(out, ous...)
-	return append(out, accs...)
+	out = append(out, accs...)
+	return append(out, findings...)
 }
 
 // node builds one node record. joinedAt and joinedMethod are the account's (D-055), "" elsewhere.
-// code is the LZ code, the slug of an OU's own name, or the account id; refID is the id of the
-// cloud resource the node stands for (D-056). alias is the optional alias of the node (D-057).
-func node(tenant, csp, typ string, u, parent urn.URN, code, name, refID, path, status, joinedAt, joinedMethod, alias string) record.Record {
+// code is the node's code (D-059); name is the tenant's name for it and refName the cloud's
+// (D-070); refID is the id of the cloud resource the node stands for (D-056). alias is the
+// optional alias of the node (D-057).
+func node(tenant, csp, typ string, u, parent urn.URN, code, name, refName, refID, path, status, joinedAt, joinedMethod, alias string) record.Record {
 	r := record.Record{
 		"kind":          "node",
 		"tenant":        tenant,
@@ -143,6 +171,7 @@ func node(tenant, csp, typ string, u, parent urn.URN, code, name, refID, path, s
 		"parent_urn":    parent.String(),
 		"code":          code,
 		"name":          name,
+		"ref_name":      refName,
 		"ref_id":        refID,
 		"path":          path,
 		"status":        status,
@@ -163,6 +192,9 @@ func CheckNodes(nodes []record.Record) (warnings []string, err error) {
 		return nil, err
 	}
 	for _, n := range nodes {
+		if n.Kind() != "node" { // the findings that follow the nodes
+			continue
+		}
 		who := fmt.Sprintf("%s node %q", str(n, "type"), str(n, "urn"))
 		if str(n, "urn") == "" {
 			who = fmt.Sprintf("%s node named %q", str(n, "type"), str(n, "name"))
@@ -189,7 +221,7 @@ func checkCollisions(nodes []record.Record) error {
 	first := map[string]seen{}
 	for _, n := range nodes {
 		typ := str(n, "type")
-		if typ != typeOU && typ != typeAcc {
+		if n.Kind() != "node" || (typ != typeOU && typ != typeAcc) {
 			continue
 		}
 		u := str(n, "urn")

@@ -166,7 +166,8 @@ shapes: no `dom`, `org` as the OU code, and `acc` as the account code.
 | `urn` | string | yes | The node's URN: `urn:tnt:<tenant>:dom:<domain>`, `…:lzc:<lz>`, `…:org:<path>` or `<parent OU URN>:wkl:<slugged name>-<account id>`. A cloud URN matches `^[a-z0-9.:+=@_/-]{11,353}$`. Each segment matches `^[a-z0-9.+=@_/-]{3,30}$`. |
 | `parent_urn` | string | yes | The parent's URN: `""` for the domain, the domain for the LZ, the LZ for the root OU, otherwise the parent OU. |
 | `code` | string | yes | The domain code, the LZ code, the OU's taxonomy code, or the account's `wkl` id (`production-app1-111222333444`). It is never empty. The OU's URN uses its path, not this code. |
-| `name` | string | yes | The LZ's name, the OU's name (`Root` for the root) or the account's name. |
+| `name` | string | yes | The tenant's name for the node: the LZ's taxonomy `name`; an OU's or account's taxonomy `name` when the taxonomy lists it, else the name the cloud gave (`Root` for a root with none) (D-070). |
+| `ref_name` | string | yes | The name the cloud uses (D-070): the taxonomy's `ref_name` when it gives one, else the discovered name (for the LZ, its management account's name). `""` only when nothing is discovered and the taxonomy gives none. When the taxonomy's differs from the discovered name, the taxonomy's is kept and `ref-name-mismatch` is written. |
 | `ref_id` | string | yes | The id of the cloud resource the node stands for: the LZ's management account, the AWS OU or root id (`ou-6ibz-…`, `r-6ibz`), or the account id. |
 | `path` | string | yes | `""` for the LZ; the OU's `path`; the account's `ou_path`. |
 | `status` | string | yes | The account's `status`; `""` for the LZ and OUs. |

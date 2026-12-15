@@ -195,6 +195,10 @@ func (r *resolver) resolveAccount(ac record.Record, lzUnknownOrgs map[string]str
 			fmt.Sprintf("account %s is under %s, the taxonomy lists it under %s", acctID, ouPath, entry.ouPath), cmdMap))
 	}
 
+	if hasEntry {
+		findings = append(findings, refNameMismatch(acctID, entry.acc.RefName, strID(ac["name"]))...)
+	}
+
 	var acctApps []appPick
 	var acctEnv string
 	var acctEnvRef taxonomy.EnvRef

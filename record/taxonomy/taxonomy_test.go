@@ -48,6 +48,7 @@ lzs:
     currency: USD
     management_account: "111111111111"
     ref_id: "111111111111"
+    ref_name: management
     default: { app: chk, environment: dev }
     ref_urn_prjs: [urn:tnt:testtnt:prj:prj_shop]
     ou_paths:
@@ -57,6 +58,7 @@ lzs:
         alias: co
         path: /Workloads/Checkout
         ref_id: ou-1a2b-3c4d5e6f
+        ref_name: Checkout OU
         ref_urn_apps: [urn:tnt:testtnt:prj:prj_shop:app:chk]
         ref_urn_env: urn:tnt:testtnt:prj:prj_shop:app:chk:env:prod
         accounts:
@@ -65,6 +67,7 @@ lzs:
             urn: urn:tnt:testtnt:lzc:main:org:checkout:acc:shop-prod
             alias: sp
             ref_id: "200000000002"
+            ref_name: shop-prod-old
             ref_urn_apps: [urn:tnt:testtnt:prj:prj_shop:app:chk]
             ref_urn_env: urn:tnt:testtnt:prj:prj_shop:app:chk:env:prod
             contact: owner@example.com
@@ -108,15 +111,18 @@ func TestParseEveryKey(t *testing.T) {
 		{"lz currency", tax.LZs[0].Currency, "USD"},
 		{"lz management_account", tax.LZs[0].ManagementAccount, "111111111111"},
 		{"lz ref_id", tax.LZs[0].RefID, "111111111111"},
+		{"lz ref_name", tax.LZs[0].RefName, "management"},
 		{"lz default app", tax.LZs[0].Default.App, "chk"},
 		{"lz default environment", tax.LZs[0].Default.Environment, "dev"},
 		{"ou code", tax.LZs[0].OUPaths[0].Code, "checkout"},
 		{"ou path", tax.LZs[0].OUPaths[0].Path, "/Workloads/Checkout"},
 		{"ou ref_id", tax.LZs[0].OUPaths[0].RefID, "ou-1a2b-3c4d5e6f"},
+		{"ou ref_name", tax.LZs[0].OUPaths[0].RefName, "Checkout OU"},
 		{"ou ref_urn_apps", tax.LZs[0].OUPaths[0].RefURNApps[0], "urn:tnt:testtnt:prj:prj_shop:app:chk"},
 		{"ou ref_urn_env", tax.LZs[0].OUPaths[0].RefURNEnv, "urn:tnt:testtnt:prj:prj_shop:app:chk:env:prod"},
 		{"account code", tax.LZs[0].OUPaths[0].Accounts[0].Code, "shop-prod"},
 		{"account ref_id", tax.LZs[0].OUPaths[0].Accounts[0].RefID, "200000000002"},
+		{"account ref_name", tax.LZs[0].OUPaths[0].Accounts[0].RefName, "shop-prod-old"},
 		{"account alias", tax.LZs[0].OUPaths[0].Accounts[0].Alias, "sp"},
 		{"account ref_urn_apps", tax.LZs[0].OUPaths[0].Accounts[0].RefURNApps[0], "urn:tnt:testtnt:prj:prj_shop:app:chk"},
 		{"account ref_urn_env", tax.LZs[0].OUPaths[0].Accounts[0].RefURNEnv, "urn:tnt:testtnt:prj:prj_shop:app:chk:env:prod"},
@@ -177,6 +183,9 @@ func TestParseUnknownKeys(t *testing.T) {
 		{"ou path", "        path: /Workloads/Checkout\n", "        path: /Workloads/Checkout\n        colour: red\n"},
 		{"account", "            contact: owner@example.com\n", "            contact: owner@example.com\n            colour: red\n"},
 		{"defaults", "defaults: { app: chk, environment: dev }", "defaults: { app: chk, environment: dev, colour: red }"},
+		{"ref_name on a business unit", "    name: Retail\n", "    name: Retail\n    ref_name: colour\n"},
+		{"ref_name on a project", "    ref_urn_bu: urn:tnt:testtnt:bzu:retail\n", "    ref_urn_bu: urn:tnt:testtnt:bzu:retail\n    ref_name: colour\n"},
+		{"ref_name on a tenant", "tenant: { code: testtnt,", "tenant: { ref_name: colour, code: testtnt,"},
 		{"the key of the old flat ou link", "        path: /Workloads/Checkout\n", "        path: /Workloads/Checkout\n        environment: prod\n"},
 	}
 	for _, tc := range cases {
@@ -189,7 +198,7 @@ func TestParseUnknownKeys(t *testing.T) {
 			if err == nil {
 				t.Fatal("expected an error for the unknown key")
 			}
-			if !strings.Contains(err.Error(), "colour") && !strings.Contains(err.Error(), "environment") {
+			if !strings.Contains(err.Error(), "colour") && !strings.Contains(err.Error(), "environment") && !strings.Contains(err.Error(), "ref_name") {
 				t.Fatalf("error %q should name the key", err)
 			}
 		})

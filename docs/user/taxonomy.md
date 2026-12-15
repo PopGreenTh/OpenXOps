@@ -34,10 +34,12 @@ lzs:                                                    # or lz_conns; exactly o
     csp: aws
     currency: USD
     management_account: "111111111111"
+    ref_name: management                                # optional: the cloud's name for the management account
     default: { app: chk, environment: nonprod }         # optional, codes
     ou_paths:
       - code: checkout
         name: Checkout
+        ref_name: Checkout                              # optional: the cloud's name for the OU
         path: /Workloads/Checkout                       # or ref_id; at least one
         ref_id: ou-1a2b-3c4d5e6f                        # optional
         ref_urn_apps: [urn:tnt:testtnt:prj:shop:app:chk]
@@ -48,6 +50,7 @@ lzs:                                                    # or lz_conns; exactly o
         accounts:
           - code: shop-prod
             name: shop-prod
+            ref_name: shop-prod                         # optional: the cloud's name for the account
             ref_id: "200000000002"                      # required: the account id
             ref_urn_env: urn:tnt:testtnt:prj:shop:app:chk:env:prod
 defaults: { app: chk, environment: nonprod }            # optional, codes
@@ -62,9 +65,9 @@ tags: { app: App, project: Project }                    # optional; these are th
 | `business_units` | `{ code, name, cost_centers[] }`. A cost center is `{ code, name }` and may list `owner_teams` (`{ code, name }`), which are read and not used. |
 | `projects` | `{ code, name, ref_urn_bu, apps[] }`. `ref_urn_bu` is the URN of the project's business unit. |
 | `apps` (under a project) | `{ code, name, ref_urn_cct, environments[] }`. `ref_urn_cct` is the URN of the App's cost center. An Environment is `{ code, name }`; its `ref_urn_ont` is read and not used. |
-| `lzs` or `lz_conns` | The tenant's one landing zone: `{ code, name, csp, currency, management_account, ref_id, default, ou_paths[] }`. A tenant has exactly one LZ (D-052); `validate` reports any other count as `taxonomy-lz-count`, and a file with both keys is an error naming both. |
-| `ou_paths` (under the LZ) | An OU the taxonomy knows: `{ code, name, path, ref_id, ref_urn_apps[], ref_urn_env, accounts[] }`. It needs `path`, `ref_id` or both. |
-| `accounts` (under an OU) | `{ code, name, ref_id, ref_urn_apps[], ref_urn_env }`. `ref_id` is the account id and is required. `contact` is read and not used. |
+| `lzs` or `lz_conns` | The tenant's one landing zone: `{ code, name, ref_name, csp, currency, management_account, ref_id, default, ou_paths[] }`. A tenant has exactly one LZ (D-052); `validate` reports any other count as `taxonomy-lz-count`, and a file with both keys is an error naming both. |
+| `ou_paths` (under the LZ) | An OU the taxonomy knows: `{ code, name, ref_name, path, ref_id, ref_urn_apps[], ref_urn_env, accounts[] }`. It needs `path`, `ref_id` or both. |
+| `accounts` (under an OU) | `{ code, name, ref_name, ref_id, ref_urn_apps[], ref_urn_env }`. `ref_id` is the account id and is required. `contact` is read and not used. |
 | `tags` | Optional `{ app, project }` keys for Cost Explorer (defaults `App` / `Project`). |
 | `defaults` | Optional `{ app, environment }` (codes) when an account has no other rule. The LZ's `default` has the same shape and wins over it. |
 
@@ -219,6 +222,26 @@ Each tenant organizes cloud operations across three interconnected hierarchies:
 
 `ref_id` is the id the cloud gives the node: the management account on the LZ, `ou-xxxx-xxxxxxxx`
 on an OU, the 12-digit id on an account.
+
+### Cloud names (D-070)
+
+A cloud node has two names: `name` is the tenant's own, `ref_name` the cloud's. The taxonomy may
+give both on the LZ, an `ou_paths` entry and an `accounts` entry. `ref_name` is optional and has
+no code rule.
+
+| Node | `name` | `ref_name` |
+|---|---|---|
+| LZ | its taxonomy `name` | its taxonomy `ref_name`, else the discovered name of its management account |
+| OU (the root too) | its entry's `name` when listed, else the discovered name | its entry's `ref_name` when given, else the discovered name |
+| Account | its entry's `name` when listed, else the discovered name | its entry's `ref_name` when given, else the discovered name |
+
+`xops enrich lz-tree` writes both on every `node`, and `xops report tree --format taxonomy` writes
+both into the scaffold, so the file shows the name the cloud uses next to your own. When a taxonomy
+`ref_name` and the discovered name are both set and differ, the taxonomy's is kept and `map` and
+`lz-tree` write `ref-name-mismatch` (a warning, subject the node's `ref_id`). Codes and URNs do not
+change: an unlisted node's code is still the slug of its discovered name. `allocation`'s
+`account_name` stays the discovered name. A node with nothing discovered and no `ref_name` (an
+account that has cost but is not in the inventory) has `ref_name` `""`.
 
 ### Node Aliases and Uniqueness Rules
 

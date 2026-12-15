@@ -207,6 +207,7 @@ var nodeSchema = Schema{
 		{Name: "parent_urn", Type: TypeString, Required: true},
 		{Name: "code", Type: TypeString, Required: true},
 		{Name: "name", Type: TypeString, Required: true},
+		{Name: "ref_name", Type: TypeString, Required: true},
 		{Name: "ref_id", Type: TypeString, Required: true},
 		{Name: "path", Type: TypeString, Required: true},
 		{Name: "status", Type: TypeString, Required: true},
