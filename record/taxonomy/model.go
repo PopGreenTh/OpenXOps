@@ -59,6 +59,7 @@ type Environment struct {
 // LZ is the landing zone, with the OUs the taxonomy knows about.
 type LZ struct {
 	Node              `yaml:",inline"`
+	RefName           string    `yaml:"ref_name"` // the cloud's name for the management account (D-070)
 	CSP               string    `yaml:"csp"`
 	Currency          string    `yaml:"currency"`
 	ManagementAccount string    `yaml:"management_account"`
@@ -82,6 +83,7 @@ type OUPath struct {
 	Node       `yaml:",inline"`
 	Path       string    `yaml:"path"`
 	RefID      string    `yaml:"ref_id"`
+	RefName    string    `yaml:"ref_name"` // the cloud's name for the OU (D-070)
 	RefURNApps []string  `yaml:"ref_urn_apps"`
 	RefURNEnv  string    `yaml:"ref_urn_env"`
 	Accounts   []Account `yaml:"accounts"`
@@ -91,6 +93,7 @@ type OUPath struct {
 type Account struct {
 	Node       `yaml:",inline"`
 	RefID      string   `yaml:"ref_id"`
+	RefName    string   `yaml:"ref_name"` // the cloud's name for the account (D-070)
 	RefURNApps []string `yaml:"ref_urn_apps"`
 	RefURNEnv  string   `yaml:"ref_urn_env"`
 	Contact    string   `yaml:"contact"`
