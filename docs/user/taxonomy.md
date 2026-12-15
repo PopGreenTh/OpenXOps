@@ -90,7 +90,8 @@ that is not allowed) as `taxonomy-invalid-id`.
 - **Where codes are unique** (compared in any case): business units, projects, Apps and LZs in the
   tenant; cost centers in their business unit; Environments in their App; OUs in their LZ;
   accounts in their OU. An `alias` is unique among nodes of one type in the tenant.
-- **URNs** match `^[a-z0-9.:+=@_/-]{11,250}$`.
+- **URNs.** A Project Component URN matches `^[a-z0-9.:+=@_/-]{11,250}$`. A cloud URN matches
+  `^[a-z0-9.:+=@_/-]{11,353}$`, and each of its segments matches `^[a-z0-9.+=@_/-]{3,30}$` (D-071).
 
 Three ids are **reserved**, in any case, for the system nodes `map` and `share` create. `validate`
 rejects them as codes with `taxonomy-reserved-code` (`UNALLOC` too):
@@ -115,17 +116,20 @@ gives `prj_shop`):
 | Project | `urn:tnt:testtnt:prj:shop` |
 | App | `urn:tnt:testtnt:prj:shop:app:chk` |
 | Environment | `urn:tnt:testtnt:prj:shop:app:chk:env:prod` |
-| Landing zone | `urn:tnt:testtnt:lzc:main` |
-| OU | `urn:tnt:testtnt:lzc:main:org:checkout-prod` (its `ou_paths` code; unlisted, the slug of its name: `prod`) |
-| Account | `urn:tnt:testtnt:lzc:main:org:checkout-prod:acc:chk-prod` (its `accounts` code; unlisted, the slug of its name) |
-| Service (on `cost` only) | `<account URN>:svc:amazon-elastic-compute-cloud-compute` |
+| Domain | `urn:tnt:testtnt:dom:cloudinfra` |
+| Landing zone | `urn:tnt:testtnt:dom:cloudinfra:lzc:main` |
+| OU | `urn:tnt:testtnt:dom:cloudinfra:lzc:main:org:workloads/checkout/prod` (the path, each segment slugged; the root is `root`) |
+| Account | `urn:tnt:testtnt:dom:cloudinfra:lzc:main:org:workloads/checkout/prod:wkl:chk-prod-200000000001` (slugged name, hyphen, account id) |
+| Service (on `cost` only) | `<account URN>:svc:ec2` |
 
-An OU's code is the `code` of its `ou_paths` entry when the taxonomy lists it, else the slug of its
-name; the root is `root`. An account's code is the `code` of its `accounts` entry when listed, else
-the slug of its name. The OU's path is not in the URN, and no account id is: an account that has cost
-but is not in the inventory sits under `org:unknown` with its listed code, else its id. Because the
-URN holds the code and no parent, two OUs (or two accounts of one OU) that get one URN stop `map` and
-`xops enrich lz-tree`: list one with a `code` of its own.
+The cloud tree is `tnt` › `dom` › `lzc` › `org` › `wkl` › `geo` › `cat` › `svc` › `grs` › `usg`
+(D-071). A cost URN stops at its deepest level. `geo` and `cat` arrive with service categories;
+`grs` and `usg` are later. The OU's taxonomy `code` stays the code and is not the URN segment.
+An account that has cost but is not in the inventory sits under `org:unknown`. The account id
+stays in `ref_id`. Two nodes with one URN stop `map` and `xops enrich lz-tree`.
+
+WO-0206-A is what makes `map` and `lz-tree` write these cloud URNs. Until it merges, they write
+the Release 1 shapes: no `dom`, the OU's own code in `org`, and `acc` plus the account code.
 
 Names that come from the cloud (OU names, account names, service names) are slugged (D-053). First CamelCase is
 split: a word break goes between a lowercase letter or digit and the uppercase letter after it, and
@@ -145,14 +149,15 @@ An empty result is `unknown`.
 | `Amazon Elastic Compute Cloud - Compute` | `amazon-elastic-compute-cloud-compute` |
 | `---` | `unknown` |
 
-A slug can be shorter than a code may be: an OU named `IT` slugs to `it`, which is two characters.
-It is kept as the node's `code` and as its URN segment, and `xops enrich lz-tree` logs a warning
-naming the node.
+A slug can be shorter than an id may be. An OU named `IT` slugs to `it`. A cloud URN segment has
+to match `^[a-z0-9.+=@_/-]{3,30}$`, so `it` is `urn-id-invalid` (D-071). A billing slug longer
+than 30 characters, such as `amazon-elastic-compute-cloud-compute`, is not the service id; the
+taxonomy gives a short service code such as `ec2`.
 
 System nodes build URNs with their reserved ids. An unmapped account's Environment is
 `urn:tnt:testtnt:prj:unalloc:app:unalloc:env:unalloc`; an `invalid` App is
 `urn:tnt:testtnt:prj:unalloc:app:invalid`; an account whose organization matches no LZ sits under
-`urn:tnt:testtnt:lzc:unalloc`.
+`urn:tnt:testtnt:dom:cloudinfra:lzc:unalloc`.
 
 ## Resolution order (D-015, D-061)
 
