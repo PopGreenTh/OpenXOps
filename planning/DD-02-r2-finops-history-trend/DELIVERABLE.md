@@ -6,7 +6,8 @@ in [Q-006](../DECISIONS.md#q-006) were confirmed by [D-042](../DECISIONS.md#d-04
 **Refreshed 2026-11-03** ([D-066](../DECISIONS.md#d-066)) for tenants and URNs (D-045 to D-049),
 the one-LZ and code rules (D-052, D-053, D-056), the nested taxonomy (D-057 to D-061), URN
 nodes in `trend` and `impact` ([D-067](../DECISIONS.md#d-067)) and `first_seen` / `last_changed`
-([D-068](../DECISIONS.md#d-068)). Every command takes `--tenant`; every record it writes has
+([D-068](../DECISIONS.md#d-068)). The cloud URN is [D-071](../DECISIONS.md#d-071), built by
+WO-0206-A before anything is saved. Every command takes `--tenant`; every record it writes has
 `tenant`; the taxonomy is the nested layout read by `record/taxonomy`.
 
 ## Goal
@@ -32,6 +33,7 @@ xops   report excel --tenant T --out finops.xlsx < impact.jsonl
 
 | Work Item | Capability | Work Orders |
 |---|---|---|
+| [WI-0206](WI-0206-Cloud-Urn.md) | The cloud URN: `dom`, OU path, `wkl` name-id, and the id rule (D-071) | A |
 | [WI-0201](WI-0201-History.md) | The history store and `--save` (D-034, D-039); `first_seen` and `last_changed` on `ou` and `account` (D-051, D-068) | A, B |
 | [WI-0202](WI-0202-Focus.md) | `xops sense focus-cost` with DuckDB; `finops sense aws-focus` (D-014, D-022, D-035, D-038) | A, B |
 | [WI-0203](WI-0203-Analyze-Trend.md) | `finops analyze trend`, monthly on average daily cost (D-035, D-041), reference cases | A |
@@ -41,13 +43,14 @@ xops   report excel --tenant T --out finops.xlsx < impact.jsonl
 ## Order
 
 ```
-Release 1 done, WO-0101-B ─┬─► WO-0201-A ─┬─► WO-0203-A ─► WO-0204-A
-                           │              ├─► WO-0205-A
-                           │              └─► WO-0201-B
-                           └─► WO-0202-A ─► WO-0202-B
+Release 1 done ─► WO-0206-A ─┬─► WO-0201-A ─┬─► WO-0203-A ─► WO-0204-A
+                             │              ├─► WO-0205-A
+                             │              └─► WO-0201-B
+                             └─► WO-0202-A ─► WO-0202-B
 ```
 
-WO-0201-A and WO-0202-A can run at the same time; so can WO-0203-A, WO-0205-A and WO-0201-B.
+WO-0206-A lands before anything is saved. After it, WO-0201-A and WO-0202-A can run at the same
+time; so can WO-0203-A, WO-0205-A and WO-0201-B.
 
 A Work Order that adds a record kind (`focus_file`, `trend`, `impact`) adds its schema in
 `record/schema/` (D-037), with `tenant` required (D-045). The new fields on `cost` (`region`,

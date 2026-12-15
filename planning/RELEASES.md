@@ -26,7 +26,7 @@ release is direction, not a commitment.
 | Release | Deliverable | Theme | State |
 |---|---|---|---|
 | 1 | [DD-01](DD-01-r1-finops-aws/DELIVERABLE.md) | AWS cost owned by Project › App › Environment, in Excel | WO-0111-D (D-070) to build; tag waits for it and criterion 6 (the real Organization) |
-| 2 | [DD-02](DD-02-r2-finops-history-trend/DELIVERABLE.md) | FOCUS, history, trend and impact | Specified; refreshed for tenants, URNs and the nested taxonomy (D-066 to D-068); dispatch after Release 1 tag |
+| 2 | [DD-02](DD-02-r2-finops-history-trend/DELIVERABLE.md) | FOCUS, history, trend and impact | Specified; the cloud URN is D-071 (WO-0206-A) before history is saved; dispatch after Release 1 tag |
 | 3 | [DD-03](DD-03-r3-finops-forecast-plan/DELIVERABLE.md) | Monthly forecast and plan vs actual | Specified; planner defaults settled (D-069); dispatch after Release 2 |
 | 4 | not written yet | Enforce | First rules decided (D-033) |
 | Later | — | More clouds, SecOps, CloudOps | Direction only |
@@ -116,7 +116,7 @@ actual `cost` beside a run-rate and a manual `forecast` and a `plan`, with varia
 | Plan and manual forecast | `finops sense plan-lines` | Read-only from Directus, tenant filtered on the server; `--from-file`, `--mock` ([D-062](DECISIONS.md#d-062)) |
 | Run-rate forecast | `finops analyze forecast` | Average daily cost × days in the month, planned changes on top ([D-062](DECISIONS.md#d-062)) |
 | Kinds | `forecast`, `plan` | `cost` stays actuals; one line per month and node ([D-063](DECISIONS.md#d-063), [D-065](DECISIONS.md#d-065)) |
-| Service category | `map` | `service_categories` in the taxonomy; `sct` in the cloud tree, `geo:global` without a region ([D-064](DECISIONS.md#d-064)) |
+| Service category | `map` | `service_categories` in the taxonomy; `cat` in the cloud tree, `geo:global` without a region ([D-064](DECISIONS.md#d-064), [D-071](DECISIONS.md#d-071)) |
 | Variance and report | `finops analyze variance`, `xops report excel` | Plan as saved before the month began ([D-065](DECISIONS.md#d-065)) |
 | Directus lookup | to name | Valid URNs from the taxonomy and the `lz-tree` nodes ([D-062](DECISIONS.md#d-062)) |
 

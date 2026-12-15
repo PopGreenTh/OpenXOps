@@ -64,7 +64,7 @@ Plain functions; the clock is passed in.
 ## WO-0201-A — History store and `--save`
 
 **Assignee:** open
-**Depends on:** Release 1's Work Orders and WO-0101-B
+**Depends on:** Release 1's Work Orders, WO-0101-B and WO-0206-A (history stores the D-071 URNs)
 **Packages:** `record/history/` (new), `finops/enrich/commands.go` (`--save` on `map` and `share`),
 `docs/develop.md`, `README.md`
 

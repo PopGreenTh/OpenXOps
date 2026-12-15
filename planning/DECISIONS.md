@@ -981,3 +981,63 @@ and D-062 to D-065 don't settle them:
   URNs don't change: an unlisted node's code is still the slug of its discovered name (D-059).
 - **When.** Release 1, as WO-0111-D, before the tag, so the scaffold for the repo owner's real
   taxonomy already carries the cloud names.
+
+## D-071
+
+**The cloud URN and its id rule** (repo owner, 2026-12-15; amends [D-046](#d-046),
+[D-056](#d-056), [D-059](#d-059) and [D-064](#d-064)). The full cloud URN is:
+
+```text
+urn:tnt:<tenant>:dom:<domain>:lzc:<lz>:org:<ou-path>:wkl:<workload-account>:geo:<geo>:cat:<service-category>:svc:<service-code>:grs:<group-resource>:usg:<usage-spec>
+```
+
+A record's URN stops at its deepest level. `geo`, `cat`, `grs` and `usg` are absent until the
+Work Item that builds them. Business Value and Project Component URNs are unchanged.
+
+- **Id rule.** Every segment of this URN matches `^[a-z0-9.+=@_/-]{3,30}$`. The colon is only
+  the separator between a type and an id, and between levels. A segment that breaks the rule is
+  `urn-id-invalid` (error): the command stops and names the level and the value.
+- **URN rule.** A cloud URN matches `^[a-z0-9.:+=@_/-]{11,353}$`. 353 is ten ids of 30 characters
+  plus the fixed text: `urn:tnt:` and nine `:typ:` markers whose types are three letters.
+- **`dom`.** The taxonomy gains one `domain`, with `code` and `name`. Its code is the `dom` id.
+  One landing zone per tenant still holds ([D-052](#d-052)), so the URN has one domain and one
+  `lzc`.
+- **`lzc`.** The landing-zone code. The CSP stays the node's `csp` field.
+- **`org`.** The OU path. Each segment is slugged ([D-053](#d-053)), the segments join with `/`,
+  and the leading `/` is dropped (`/Workload/Production` → `workload/production`). The root is
+  `root`. The OU's taxonomy `code` stays the code; it is not the URN segment. This puts the path
+  back into the URN.
+- **`wkl`.** The account name and the account id, the account id kept whole.
+  - Slug the name (D-053). `unknown` or an empty slug uses the account id alone when that id
+    matches the id rule.
+  - Otherwise use `<slug>-<account id>` when that matches the id rule.
+  - When it is longer than 30, keep the whole account id and shorten the slug from the end so
+    `<name>-<account id>` is 30 characters. A 12-digit id leaves 17 characters for the name.
+    Trim a trailing `-` or `/` from the shortened name. An empty name leaves the account id.
+  - The account id stays in `account_id` and `ref_id`.
+  - `ProductionApp1` / `111222333444` → `production-app1-111222333444`. `StagingApp1` /
+    `111222333445` → `staging-app1-111222333445`.
+- **`geo`.** `<iso3166-2>-<zone>` when the row has a zone, otherwise `<iso3166-2>-<region>`,
+  otherwise `global` when it has no region. The ISO 3166-2 code is lowercased. The taxonomy maps
+  a cloud region or zone to that code. `SG-01` and `ap-southeast-1a` → `sg-01-ap-southeast-1a`.
+  The zone name already carries the region, so the ISO code, the region and the zone are not
+  three pieces in one id.
+- **`cat`.** The service-category code. The type is `cat`.
+- **`svc`.** A service code from the taxonomy. The billing name stays the `name`. The taxonomy
+  lists `services` as `{ code, name }`, matched on `name` as the cost source spells it. A slug
+  of that name is the id only when the slug matches the id rule. `Amazon Elastic Compute Cloud -
+  Compute` slugs to 36 characters, so its code is a short id such as `ec2`.
+- **`grs`.** Optional. One group and one resource name, each slugged, joined with `/` when both
+  are present (`backend/ec2-prd-app1`). The cloud resource id (`i-…`, `vol-…`) stays in `ref_id`.
+- **`usg`.** Optional. The usage type, then `-` and a specification when the result still matches
+  the id rule (`boxusage.linux-c6i.xlarge`). Amount, unit and rate stay on the cost record.
+- **One URN each.** Two nodes with one URN remain an error (D-059).
+- **When.** [WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md), before any `--save`
+  ([WO-0201-A](DD-02-r2-finops-history-trend/WI-0201-History.md)), so history stores these URNs.
+  Release 1's merged commands keep the D-056 and D-059 URNs until that Work Order.
+
+The sketch's production EC2 line is:
+
+```text
+urn:tnt:cloudinfra:dom:cloudinfra:lzc:nsap:org:workload/production:wkl:production-app1-111222333444:geo:sg-01-ap-southeast-1a:cat:compute:svc:ec2:grs:backend/ec2-prd-app1:usg:boxusage.linux
+```

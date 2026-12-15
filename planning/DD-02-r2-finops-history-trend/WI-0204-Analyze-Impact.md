@@ -29,8 +29,8 @@ with a baseline:
 ### Floor-factor file (D-010, D-017, D-067)
 
 ```yaml
-- { urn: "urn:tnt:testtnt:lzc:main:org:workloads", floor: 100 }
-- { urn: "urn:tnt:testtnt:lzc:main:org:prod:acc:chk-prod:svc:amazon-ec2", factor: 3 }
+- { urn: "urn:tnt:testtnt:dom:cloudinfra:lzc:main:org:workloads", floor: 100 }
+- { urn: "urn:tnt:testtnt:dom:cloudinfra:lzc:main:org:prod:wkl:chk-prod-200000000001:svc:ec2", factor: 3 }
 - { urn: "urn:tnt:testtnt:prj:shop", floor: 500 }
 - { urn: "urn:tnt:testtnt:prj:shop:app:chk", factor: 3 }
 ```
@@ -40,7 +40,7 @@ with a baseline:
 - **Floor and factor are chosen separately:** each comes from the most specific applying entry that
   sets it (the longest `urn`), else the default. Two entries with the same `urn` that both set the
   same value are an error naming both.
-- An entry's `urn` must follow the URN rule (WI-0109) and belong to `--tenant`; otherwise the
+- An entry's `urn` must follow the URN rule (D-071 for a cloud URN, WI-0109 otherwise) and belong to `--tenant`; otherwise the
   command stops, naming the entry.
 - Unknown keys are an error (strict YAML).
 
