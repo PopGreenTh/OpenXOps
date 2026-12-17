@@ -26,8 +26,8 @@ release is direction, not a commitment.
 | Release | Deliverable | Theme | State |
 |---|---|---|---|
 | 1 | [DD-01](DD-01-r1-finops-aws/DELIVERABLE.md) | AWS cost owned by Project › App › Environment, in Excel | WO-0111-D (D-070) to build; tag waits for it and criterion 6 (the real Organization) |
-| 2 | [DD-02](DD-02-r2-finops-history-trend/DELIVERABLE.md) | FOCUS, history, trend and impact | Specified; the cloud URN is D-071 (WO-0206-A) before history is saved; dispatch after Release 1 tag |
-| 3 | [DD-03](DD-03-r3-finops-forecast-plan/DELIVERABLE.md) | Monthly forecast and plan vs actual | Specified; planner defaults settled (D-069); dispatch after Release 2 |
+| 2 | [DD-02](DD-02-r2-finops-history-trend/DELIVERABLE.md) | FOCUS, history, trend and impact | Specified; the estate URN and single Business tree (D-072, WO-0206-A rewritten, WO-0206-B to write after Q-011) come before history is saved; dispatch after Release 1 tag |
+| 3 | [DD-03](DD-03-r3-finops-forecast-plan/DELIVERABLE.md) | Service categories and the full cost URN (plan, forecast and variance withdrawn by D-072) | WO-0301-A and WO-0305-A to rewrite to D-072; dispatch after Release 2 |
 | 4 | not written yet | Enforce | First rules decided (D-033) |
 | Later | — | More clouds, SecOps, CloudOps | Direction only |
 
@@ -106,6 +106,8 @@ saved with `--save` on `map`, `share`, `trend` and `impact` ([D-039](DECISIONS.m
 ([D-041](DECISIONS.md#d-041)), and the DD-02 planner defaults ([D-042](DECISIONS.md#d-042)).
 
 ## Release 3 — Monthly forecast and plan vs actual
+
+> **Mostly withdrawn by [D-072](DECISIONS.md#d-072):** OpenXOps handles actuals only. Only service categories, the full cost URN and the URN lookup stay; the rest of this section is history.
 
 **Decided by** [D-062](DECISIONS.md#d-062) to [D-065](DECISIONS.md#d-065). For each month and node,
 actual `cost` beside a run-rate and a manual `forecast` and a `plan`, with variance graded as

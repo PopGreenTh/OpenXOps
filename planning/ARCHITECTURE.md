@@ -255,7 +255,7 @@ shapes the design was built for:
 |---|---|
 | Tenant | One customer or organization; one taxonomy and its own records; from Release 2, its own history under `data/history/<tenant>/` |
 | Code | A node's short id in the taxonomy (D-056). A cloud URN segment is `^[a-z0-9.+=@_/-]{3,30}$` (D-071) |
-| URN | A node's full name, `urn:tnt:<tenant>:…`, in one of three hierarchies: Business Value, Project Component, Cloud. The cloud hierarchy is `dom › lzc › org › wkl › geo › cat › svc › grs › usg` (D-071) |
+| URN | A node's full name, `urn:tnt:<tenant>:…`. The cloud (estate) hierarchy is `lzc › org › wkl › geo › cat › svc › grs › usg`, Cloudtinuum's estate URN without the billing month (D-072, replacing D-071). Business Value and Project Component become one Business tree (D-072; its URN is Q-011) |
 | LZ | Landing zone: one cloud organization, identified by its management account |
 | OU | Organizational unit in AWS Organizations; named by ID (`ou-…`) or path (`/Workloads/Checkout`) |
 | Shared account | An account whose taxonomy entry lists two or more Apps; `share` splits its cost |

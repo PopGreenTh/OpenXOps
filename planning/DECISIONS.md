@@ -1041,3 +1041,78 @@ The sketch's production EC2 line is:
 ```text
 urn:tnt:cloudinfra:dom:cloudinfra:lzc:nsap:org:workload/production:wkl:production-app1-111222333444:geo:sg-01-ap-southeast-1a:cat:compute:svc:ec2:grs:backend/ec2-prd-app1:usg:boxusage.linux
 ```
+
+## D-072
+
+**Actuals only; Cloudtinuum's Business tree and estate URN** (repo owner, 2026-12-17, in the
+Cloudtinuum planning session: "change openxops to match", "openxops will work on actual not
+plan and billing", "revise openxops", then "Yes"; recorded in Cloudtinuum-Plan
+[D-094](https://github.com/chaninsai/Cloudtinuum-Plan/blob/main/planning/decisions/D-094.md)).
+Amends [D-049](#d-049), [D-056](#d-056), [D-057](#d-057) to [D-061](#d-061) and
+[D-071](#d-071); withdraws the plan half of Release 3 ([D-062](#d-062) to [D-065](#d-065),
+[D-069](#d-069)). Open details are [Q-011](#q-011).
+
+- **Actuals only.** OpenXOps senses, enriches, analyzes and reports actual cost and inventory.
+  Plan, budget, forecast, variance against plan, prices and billing belong to Cloudtinuum.
+  Withdrawn, closed unbuilt: WO-0302-A (plan lines), WO-0303-A (forecast), WO-0304-A and -B
+  (variance). Release 3 keeps WO-0301-A (service categories and the full cost URN) and
+  WO-0305-A (URN lookup), both rewritten to this decision before dispatch. `analyze trend`
+  and `impact` (Release 2) compare actual months and stay.
+- **Files only.** Cloudtinuum imports OpenXOps's JSON Lines. OpenXOps never calls Cloudtinuum,
+  holds none of its data, and has no Directus input. Cloudtinuum's first import is
+  `xops sense aws-accounts` (account id, name, OU path, `joined_at`).
+- **One Business tree.** The taxonomy becomes one chain: BusinessUnit › Project › CostCenter ›
+  App › OwnerTeam › Environment. `owner_teams` under cost centers, an App's `ref_urn_cct` and an
+  Environment's `ref_urn_ont` go. An OwnerTeam is a team: `code`, `name`, optional
+  `contact_email` (a team mailbox, never a person's). One OwnerTeam `code` under several Apps is
+  one team; its `name` and `contact_email` must match. Codes are 3–30 characters (amends
+  D-056's 3–50).
+- **Estate URN (replaces D-071's grammar).** The cloud URN is Cloudtinuum's estate URN without
+  the billing month:
+
+  ```text
+  urn:tnt:<tenant>:lzc:<csp>:org:<last-ou>:wkl:<account-label>:geo:<iso>:cat:<category>:svc:<service>:grs:<group>/<resource>:usg:<usage>
+  ```
+
+  - No `dom` segment; the domain stays a field on the node.
+  - `lzc` is the CSP (`aws`); the landing-zone code stays a field.
+  - `org` is the last OU segment, slugged (D-053); the full path stays in a field. The root is
+    `root`.
+  - `wkl` is the account label: the account's taxonomy `code`, lowercased, else the slugged
+    account name, else the account id. The account id stays in `account_id` and `ref_id`.
+    Two accounts with one label under one OU are `urn-id-invalid` (error), naming both ids.
+  - `geo` is the ISO 3166-2 code from Cloudtinuum's region table (`ap-southeast-1` →
+    `sg-01`); `<iso>/<zone suffix>` (`sg-01/1a`) only for an account split by zone; `global`
+    for rows with no region.
+  - `cat`, `svc`, `grs` (`<group>/<resource>`) and `usg` take the values Cloudtinuum's import
+    gives the same row.
+  - Cloudtinuum's billing URN for the same resource is this URN with `bill:<YYYY-MM>:` after
+    the tenant.
+- **When.** Before any history is saved: WO-0206-A is rewritten to this grammar and the single
+  chain gets its own Work Order before WO-0201-A. Release 1 is tagged as built, on the old
+  taxonomy and URNs.
+
+The sketch's production EC2 line becomes:
+
+```text
+urn:tnt:cloudinfra:lzc:aws:org:production:wkl:productionapp1:geo:sg-01/1a:cat:compute:svc:ec2:grs:backend/ec2-prdapp1:usg:boxusage.c6i.xlarge.linux
+```
+
+## Q-011
+
+**D-072's open details** (planner, 2026-12-17). Leanings in brackets.
+
+1. **Business tree URN.** The Business Value and Project Component URNs become one. [One chain
+   with the existing tags: `urn:tnt:<t>:bzu:<bu>:prj:<p>:cct:<cc>:app:<a>:ont:<team>:env:<e>`.
+   A cost record's `env_urn` is that URN; `bu_urn` and the rest are its prefixes.]
+2. **Zone split.** [An account in the taxonomy carries `zone_split: true` to file its rows by
+   zone; otherwise the zone stays on the record.]
+3. **Region table.** [`templates/geo-regions.yaml`, region → ISO code, copied from
+   Cloudtinuum's `geo_regions` migration; a region missing from it is `geo-unmapped` (error),
+   naming it. Cloudtinuum's table stays the source.]
+4. **`usg` and `grs` values.** [Pinned by one shared reference case: the sketch's EC2 row, its
+   cost-file fields, and the URN both tools give it. Cloudtinuum's planner writes it; both
+   repos copy it byte for byte.]
+5. **Work Orders.** [WO-0206-A rewritten (estate URN to `wkl`, plus `svc`); a new WO-0206-B
+   for the single-chain taxonomy and the Business tree URN, after WO-0206-A and before
+   WO-0201-A; WO-0301-A rewritten for `geo`, `cat`, `grs`, `usg`.]

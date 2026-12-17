@@ -1,5 +1,7 @@
 # WI-0301 — Service categories and the full cost URN
 
+> **To be rewritten to [D-072](../DECISIONS.md#d-072)'s estate URN before dispatch** (2026-12-17; [Q-011](../DECISIONS.md#q-011)).
+
 ## Outcome
 
 Every `cost` record says which service category its service belongs to, and its `service_urn`
