@@ -1,5 +1,10 @@
 # DD-03 — Release 3: monthly forecast and plan vs actual
 
+> **Mostly withdrawn by [D-072](../DECISIONS.md#d-072) (2026-12-17):** OpenXOps handles actuals
+> only; plan, forecast and variance are Cloudtinuum's. WO-0302-A, WO-0303-A, WO-0304-A and -B
+> are closed unbuilt. WO-0301-A (service categories, the full cost URN) and WO-0305-A (URN
+> lookup) stay, rewritten to D-072's estate URN before dispatch.
+
 Scope: [D-062](../DECISIONS.md#d-062) to [D-065](../DECISIONS.md#d-065), on top of Release 2
 (DD-02, refreshed by D-066 to D-068). Its planner defaults were settled by
 [D-069](../DECISIONS.md#d-069).

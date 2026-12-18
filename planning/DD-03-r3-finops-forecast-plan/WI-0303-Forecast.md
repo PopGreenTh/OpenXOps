@@ -1,5 +1,7 @@
 # WI-0303 — `finops analyze forecast`
 
+> **Withdrawn by [D-072](../DECISIONS.md#d-072) (2026-12-17):** actuals only; plan, forecast and variance are Cloudtinuum's. WO-0303-A closed unbuilt.
+
 ## Outcome
 
 FinOps computes its own forecast from actuals: the run rate, plus the planned changes on top

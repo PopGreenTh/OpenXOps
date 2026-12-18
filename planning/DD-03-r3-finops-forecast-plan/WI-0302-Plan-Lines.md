@@ -1,5 +1,7 @@
 # WI-0302 — `finops sense plan-lines`
 
+> **Withdrawn by [D-072](../DECISIONS.md#d-072) (2026-12-17):** actuals only; plan, forecast and variance are Cloudtinuum's. WO-0302-A closed unbuilt.
+
 ## Outcome
 
 Plan and manual forecast lines, edited in Directus, become `plan` and `forecast` records that

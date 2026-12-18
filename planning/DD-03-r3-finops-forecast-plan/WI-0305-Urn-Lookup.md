@@ -1,5 +1,7 @@
 # WI-0305 — `xops report urn-lookup`
 
+> **To be rewritten to [D-072](../DECISIONS.md#d-072)'s estate URN before dispatch** (2026-12-17; [Q-011](../DECISIONS.md#q-011)).
+
 ## Outcome
 
 Directus offers only valid URNs ([D-062](../DECISIONS.md#d-062)). This command writes them as one

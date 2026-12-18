@@ -2,8 +2,9 @@
 
 ## Outcome
 
-History starts on the cloud URN from [D-071](../DECISIONS.md#d-071). `lz-tree` and `map` write
-`dom`, the OU path, and the workload account id before any command takes `--save`.
+History starts on the estate URN of [D-072](../DECISIONS.md#d-072), which replaces
+[D-071](../DECISIONS.md#d-071)'s grammar. `lz-tree` and `map` write `lzc`, `org`, `wkl` and `svc`
+before any command takes `--save`. **Rewritten 2026-12-17 (D-072, D-073).**
 
 ## Contracts
 
@@ -22,7 +23,8 @@ services:
 
 - `domain.code` and each service `code` match `^[a-z0-9.+=@_/-]{3,30}$`. `validate` reports a
   break as `taxonomy-invalid-id`. A missing `domain`, or a second one, is `taxonomy-lz-count`'s
-  sibling `taxonomy-domain-count` (error).
+  sibling `taxonomy-domain-count` (error). The domain is a node field, not a URN segment
+  (D-072).
 - A service `name` is the billing name. Two entries with one `name` or one `code` are
   `taxonomy-duplicate-code`.
 
@@ -33,14 +35,14 @@ services:
 
 | Level | Id |
 |---|---|
-| `dom` | `domain.code` |
-| `lzc` | the landing-zone code, lowercased |
-| `org` | the OU path: each segment slugged (D-053), joined with `/`, leading `/` dropped; the root is `root` |
-| `wkl` | the account name and id, as D-071: `<slug>-<account id>`, the account id kept whole, the slug shortened from the end to fit 30 |
+| `lzc` | `<csp>-<lz code>` (`aws-nsap`), or the bare CSP (`aws`) when the landing zone has no code ([D-073](../DECISIONS.md#d-073)) |
+| `org` | the last OU segment, slugged (D-053); the root is `root`; the full path stays the node's `ou_path` field |
+| `wkl` | the account label: the account's taxonomy `code` lowercased, else its slugged name, else the account id |
 | `svc` | the service `code` whose `name` is the cost row's `service`; the slug of that name when it matches the id rule and no entry does |
 
-`lz_urn` is `urn:tnt:<tenant>:dom:<domain>:lzc:<lz>`. `ou_urn` appends `:org:<path>`.
-`account_urn` appends `:wkl:<workload>`. `service_urn` appends `:svc:<service code>`.
+`lz_urn` is `urn:tnt:<tenant>:lzc:<lzc>`. `ou_urn` appends `:org:<last OU>`.
+`account_urn` appends `:wkl:<label>`. `service_urn` appends `:svc:<service code>`.
+Two accounts with one label under one OU are `urn-id-invalid`, naming both account ids.
 
 A segment that breaks the id rule stops the command with `urn-id-invalid`, naming the level and
 the value. Two nodes with one URN still stop the command (D-059).
@@ -49,9 +51,9 @@ the value. Two nodes with one URN still stop the command (D-059).
 
 ### `node`
 
-`lz-tree` writes a `dom` node, then the LZ, OU and account nodes with these types and URNs.
+`lz-tree` writes the LZ, OU and account nodes with these types and URNs, and no `dom` node.
 An account node's `code` is its `wkl` id. Its `ref_id` stays the account id. An OU node's `code`
-stays its taxonomy code, and its URN uses the path.
+stays its taxonomy code; its URN uses the last segment and `ou_path` holds the path.
 
 ## WO-0206-A — Cloud URN
 
@@ -59,7 +61,7 @@ stays its taxonomy code, and its URN uses the path.
 **Depends on:** Release 1
 **Packages:**
 - `record/urn/` and `record/taxonomy/`
-- `record/schema/` (the `dom` node type)
+- `record/schema/` (the `lz` and `ou_path` fields)
 - `xops/enrich/` (`lz-tree`) and `finops/enrich/` (`map`)
 - the demo taxonomy, `templates/taxonomy.yaml`, and `docs/user/` (`taxonomy.md`, `records.md`)
 
@@ -71,19 +73,65 @@ that branch. Don't edit `testdata/cases/`.
 **In scope.**
 - `domain`, `services`, and the two validate findings.
 - The id check, the four URN fields, and `urn-id-invalid`.
-- `wkl` for a name that fits, a name that must be shortened, and an account with no name.
-- An OU path with more than one segment, and the root.
+- `wkl` from a taxonomy code, from a name, and from the account id alone; two accounts with
+  one label under one OU.
+- An OU path with more than one segment (last segment in the URN, path in `ou_path`), and
+  the root.
 - A service whose billing slug is longer than 30, resolved through `services`.
-- The `dom` node in `lz-tree` and `report tree`.
+- `lz-tree` and `report tree` without a `dom` node.
 
 **Out of scope.** `geo`, `cat`, `grs`, `usg`. `--save`. Changing a Project Component URN.
 
 **Done when.**
-- The production sketch's account id is `wkl:production-app1-111222333444` when the name is
-  `ProductionApp1` and the account id is `111222333444`.
+- The production sketch's account URN is
+  `urn:tnt:cloudinfra:lzc:aws-nsap:org:production:wkl:productionapp1` for account
+  `ProductionApp1` (`111222333444`) under `/Workload/Production` in landing zone `nsap`, and the
+  prefix up to `:svc:ec2` of `record/urn/testdata/cases/estate-urn-01.yaml` matches.
 - On the mock pipeline, every cloud URN matches the id rule, `service_urn` ends in `:svc:ec2`
   for `Amazon Elastic Compute Cloud - Compute`, and no URN segment is longer than 30
   (shown in the PR).
+- `go run -tags=no_duckdb_arrow ./scripts/check` all PASS, with `docs PASS`.
+
+**Verify.** `go run -tags=no_duckdb_arrow ./scripts/check`
+
+## WO-0206-B — One Business tree
+
+**Assignee:** open
+**Depends on:** WO-0206-A
+**Packages:**
+- `record/taxonomy/` and `record/urn/`
+- `record/schema/` (the `team_urn` field, `zone_split`)
+- `finops/enrich/` (`validate`, `map`, `share`) and `xops/enrich/` (`lz-tree`)
+- `xops/report/` (`tree`), the demo taxonomies, fixtures and golden files whose URNs change
+- `templates/taxonomy.yaml`, `templates/geo-regions.yaml` (new), `docs/user/` (`taxonomy.md`,
+  `records.md`, `findings.md`)
+
+**Reference cases.** The planner puts the expected Business tree URNs on a branch before
+dispatch. Merge that branch. Don't edit `testdata/cases/`.
+
+**Goal.** The taxonomy is one chain, BusinessUnit › Project › CostCenter › App › OwnerTeam ›
+Environment, named by one Business tree URN ([D-072](../DECISIONS.md#d-072),
+[D-073](../DECISIONS.md#d-073)).
+
+**In scope.**
+- The nested taxonomy reads the single chain. `owner_teams` under cost centers, `ref_urn_cct`
+  and `ref_urn_ont` are gone; a file that still has them is `taxonomy-invalid` (error), naming
+  the key.
+- OwnerTeam: `code`, `name`, optional `contact_email`. One `code` under several Apps is one
+  team; a differing `name` or `contact_email` is `taxonomy-team-mismatch` (error).
+- Codes 3–30 characters (`taxonomy-invalid-id`).
+- `urn:tnt:<t>:bzu:…:prj:…:cct:…:app:…:ont:…:env:…`; `env_urn` and its prefixes on `cost`.
+- `zone_split` on an account; `templates/geo-regions.yaml`; `geo-unmapped` (error).
+
+**Out of scope.** `geo`, `cat`, `grs`, `usg` in the cost URN (WO-0301-A and later). `--save`.
+
+**Done when.**
+- `templates/taxonomy.yaml`, rewritten to the single chain with tenant `testtnt`, validates, and
+  its production Environment's URN is
+  `urn:tnt:testtnt:bzu:eng:prj:core:cct:cc-core:app:api:ont:platform:env:prod`. The demo
+  taxonomies are rewritten too and the mock pipeline still runs (shown in the PR).
+- A file with `ref_urn_cct`, a team with two names, and a 31-character code each stop
+  `validate` with their finding (tests).
 - `go run -tags=no_duckdb_arrow ./scripts/check` all PASS, with `docs PASS`.
 
 **Verify.** `go run -tags=no_duckdb_arrow ./scripts/check`

@@ -1,0 +1,42 @@
+name: estate-urn-01
+why: >
+  Shared reference case for the estate URN (Cloudtinuum D-094 §5, OpenXOps
+  D-072/D-073). Cloudtinuum's CUR import and OpenXOps must give this row the
+  same estate URN; Cloudtinuum's billing URN adds bill:<period>: after the
+  tenant. Written by Cloudtinuum's planner from WI-0305 cases 01 and 03
+  (row r1); both repos copy it byte for byte and never edit the copy.
+tenant: zz_shared_estate
+period: "2026-11"
+estate:   # as staff or the OpenXOps taxonomy name it
+  landing_zone: {csp: aws, lz_code: null}           # one landing zone: lzc is the bare CSP
+  ou_path: "/Workload/Production"                    # last segment, slugged: production
+  account: {id: "111222333444", label: productionapp1}
+  geo_regions:
+    - {csp: aws, region: ap-southeast-1, geo_code: sg-01}
+  zone_split: false
+service_lookup:
+  - {service_name: "Amazon Elastic Compute Cloud", service_code: ec2, category_code: compute}
+usage_type_override:
+  - {service_code: ec2, usage_type_prefix: "BoxUsage", service_code_out: ec2, category_code_out: compute, split_by_os: true}
+tag_roles:
+  group: [Group, app-tier]      # default ungrouped
+  name:  [Name]
+  os:    [OS]                   # default linux when split_by_os
+row:   # one cost and usage row (CUR or FOCUS; resource-level source required for grs and usg)
+  account_id: "111222333444"
+  region: ap-southeast-1
+  availability_zone: ap-southeast-1a
+  service_name: "Amazon Elastic Compute Cloud"
+  resource_id: i-1234567890
+  usage_type: "APS1-BoxUsage:c6i.xlarge"
+  tags: {Group: Backend, Name: PrdApp1, OS: Linux}
+rules:   # Cloudtinuum WI-0305 Contracts
+  - "slug: lowercase, ':' -> '.', characters outside [a-z0-9.+=@_-] -> '-', cut to 30"
+  - "usage type: strip region prefix ^[A-Z]{2,4}[0-9]+- , slug, then '.' + OS when split_by_os"
+  - "grs: slug(group tag)/slug(name tag), else the ResourceId's last segment after '/' or ':'"
+  - "geo: geo_code of the region; zone only in a split account"
+expect:
+  estate_urn:  "urn:tnt:zz_shared_estate:lzc:aws:org:production:wkl:productionapp1:geo:sg-01:cat:compute:svc:ec2:grs:backend/prdapp1:usg:boxusage.c6i.xlarge.linux"
+  billing_urn: "urn:tnt:zz_shared_estate:bill:2026-11:lzc:aws:org:production:wkl:productionapp1:geo:sg-01:cat:compute:svc:ec2:grs:backend/prdapp1:usg:boxusage.c6i.xlarge.linux"
+  with_lz_code_nsap:  "urn:tnt:zz_shared_estate:lzc:aws-nsap:org:production:wkl:productionapp1:geo:sg-01:cat:compute:svc:ec2:grs:backend/prdapp1:usg:boxusage.c6i.xlarge.linux"
+  with_zone_split:    "urn:tnt:zz_shared_estate:lzc:aws:org:production:wkl:productionapp1:geo:sg-01/1a:cat:compute:svc:ec2:grs:backend/prdapp1:usg:boxusage.c6i.xlarge.linux"

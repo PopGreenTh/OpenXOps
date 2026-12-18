@@ -1,5 +1,7 @@
 # WI-0304 — `finops analyze variance` and the plan-vs-actual sheet
 
+> **Withdrawn by [D-072](../DECISIONS.md#d-072) (2026-12-17):** actuals only; plan, forecast and variance are Cloudtinuum's. WO-0304-A and -B closed unbuilt.
+
 ## Outcome
 
 For each month and planned node, one record sets actual, run-rate forecast, manual forecast and

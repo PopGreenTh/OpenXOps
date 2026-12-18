@@ -16,6 +16,7 @@ Written by Claude only. Status values: see [README.md](README.md#status-values).
 | [Q-008](DECISIONS.md#q-008): `scripts/check` leaves gitignored mock cache under `data/mock/` | — | open |
 | [Q-009](DECISIONS.md#q-009): two OUs whose names slug to the same id share one URN | — | closed by D-059 |
 | [Q-010](DECISIONS.md#q-010): DD-03 planner defaults (Directus, plan types, run-rate base, variance grading, lookup, packages) | — | closed by D-069 |
+| [Q-011](DECISIONS.md#q-011): D-072's open details (Business tree URN, zone split, region table, `usg`/`grs` values, Work Orders) | — | closed by D-073 |
 
 ## DD-01 — Release 1: AWS cost owned by Project › App › Environment
 
@@ -127,8 +128,9 @@ WI-0107 Contracts clarified 2026-10-27 during PR #24's review: `environment` and
 
 | Work Order | Assignee | Depends on | Status | Issue | PR | Branch | Revisions |
 |---|---|---|---|---|---|---|---|
-| [WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md#wo-0206-a--cloud-urn) | open | Release 1 | not started | — | — | — | 0 |
-| [WO-0201-A](DD-02-r2-finops-history-trend/WI-0201-History.md#wo-0201-a--history-store-and---save) | open | Release 1, WO-0101-B, WO-0206-A | not started | — | — | — | 0 |
+| [WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md#wo-0206-a--cloud-urn) | open | Release 1 | not started (rewritten to D-072, D-073) |
+| [WO-0206-B](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md#wo-0206-b--one-business-tree) | open | WO-0206-A | not started | — | — | — | 0 | — | — | — | 0 |
+| [WO-0201-A](DD-02-r2-finops-history-trend/WI-0201-History.md#wo-0201-a--history-store-and---save) | open | Release 1, WO-0101-B, WO-0206-A, WO-0206-B | not started | — | — | — | 0 |
 | [WO-0201-B](DD-02-r2-finops-history-trend/WI-0201-History.md#wo-0201-b--first_seen-and-last_changed-on-the-inventory) | open | WO-0201-A | not started | — | — | — | 0 |
 | [WO-0202-A](DD-02-r2-finops-history-trend/WI-0202-Focus.md#wo-0202-a--focus-cost-and-duckdb) | open | Release 1, WO-0101-B | not started | — | — | — | 0 |
 | [WO-0202-B](DD-02-r2-finops-history-trend/WI-0202-Focus.md#wo-0202-b--aws-focus) | open | WO-0202-A | not started | — | — | — | 0 |
@@ -145,15 +147,17 @@ DD-02 refreshed 2026-11-03 ([D-066](DECISIONS.md#d-066)) for tenants, URNs, the 
 Release 3 grilled 2026-11-03 from the repo owner's brief: monthly forecast and plan vs actual ([D-062](DECISIONS.md#d-062) to [D-065](DECISIONS.md#d-065)), with Enforce moving to Release 4. Before DD-03 is written, the planner brings DD-02 up to date for tenants, URNs, the code rules and the nested taxonomy ([D-066](DECISIONS.md#d-066)).
 
 
+**2026-12-17 ([D-072](DECISIONS.md#d-072)):** OpenXOps handles actuals only and takes Cloudtinuum's Business tree and estate URN, decided in the Cloudtinuum planning session (Cloudtinuum D-094). WO-0206-A rewritten; the single-chain taxonomy gets WO-0206-B once [Q-011](DECISIONS.md#q-011) closes; WO-0302-A, WO-0303-A and WO-0304-A/-B withdrawn; WO-0301-A and WO-0305-A to rewrite.
+
 ## DD-03 — Release 3: monthly forecast and plan vs actual
 
 | Work Order | Assignee | Depends on | Status | Issue | PR | Branch | Revisions |
 |---|---|---|---|---|---|---|---|
 | [WO-0301-A](DD-03-r3-finops-forecast-plan/WI-0301-Service-Category.md#wo-0301-a--service-categories-and-the-full-cost-urn) | open | Release 2 | not started | — | — | — | 0 |
-| [WO-0302-A](DD-03-r3-finops-forecast-plan/WI-0302-Plan-Lines.md#wo-0302-a--plan-lines) | open | WO-0301-A, WO-0201-A | not started | — | — | — | 0 |
-| [WO-0303-A](DD-03-r3-finops-forecast-plan/WI-0303-Forecast.md#wo-0303-a--forecast) | open | WO-0302-A | not started | — | — | — | 0 |
-| [WO-0304-A](DD-03-r3-finops-forecast-plan/WI-0304-Variance.md#wo-0304-a--variance) | open | WO-0303-A, WO-0204-A, WO-0201-A | not started | — | — | — | 0 |
-| [WO-0304-B](DD-03-r3-finops-forecast-plan/WI-0304-Variance.md#wo-0304-b--the-plan-vs-actual-sheet) | open | WO-0304-A | not started | — | — | — | 0 |
+| [WO-0302-A](DD-03-r3-finops-forecast-plan/WI-0302-Plan-Lines.md#wo-0302-a--plan-lines) | open | WO-0301-A, WO-0201-A | withdrawn (D-072) | — | — | — | 0 |
+| [WO-0303-A](DD-03-r3-finops-forecast-plan/WI-0303-Forecast.md#wo-0303-a--forecast) | open | WO-0302-A | withdrawn (D-072) | — | — | — | 0 |
+| [WO-0304-A](DD-03-r3-finops-forecast-plan/WI-0304-Variance.md#wo-0304-a--variance) | open | WO-0303-A, WO-0204-A, WO-0201-A | withdrawn (D-072) | — | — | — | 0 |
+| [WO-0304-B](DD-03-r3-finops-forecast-plan/WI-0304-Variance.md#wo-0304-b--the-plan-vs-actual-sheet) | open | WO-0304-A | withdrawn (D-072) | — | — | — | 0 |
 | [WO-0305-A](DD-03-r3-finops-forecast-plan/WI-0305-Urn-Lookup.md#wo-0305-a--urn-lookup) | open | WO-0301-A | not started | — | — | — | 0 |
 
 DD-03 written 2026-11-03 from D-062 to D-065, on top of the refreshed DD-02, with 6 reference cases (`finops/analyze/forecast/testdata/cases/`, `…/variance/…`). Its planner defaults were settled the same day by D-069: items 1, 2, 5 and 6 as written, with `trend`'s 3-month baseline as the run-rate base and variance's own grading at 10%, 20%, 40% and 80% over plan. Dispatch waits for Release 2. Before WO-0301-A, the planner puts the `map`, `share` and `trend` cases with the new `service_urn` on `claude/cases-sct`.
