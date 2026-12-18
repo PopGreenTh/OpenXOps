@@ -1,6 +1,6 @@
 # WI-0301 — Service categories and the full cost URN
 
-> **To be rewritten to [D-072](../DECISIONS.md#d-072)'s estate URN before dispatch** (2026-12-17; [Q-011](../DECISIONS.md#q-011)).
+> **Rewritten by [D-073](../DECISIONS.md#d-073) (2026-12-18):** `geo` comes from `templates/geo-regions.yaml` (WO-0206-B), not `global` for every row; `claude/cases-sct` is re-cut to the estate URN before dispatch.
 
 ## Outcome
 
@@ -74,7 +74,7 @@ trend case `04-cost-hierarchy-without-region` is updated there too.
 ## WO-0301-A — Service categories and the full cost URN
 
 **Assignee:** open
-**Depends on:** Release 2 (WO-0203-A for `trend`)
+**Depends on:** Release 2 (WO-0203-A for `trend`, WO-0206-B for the region table)
 **Packages:**
 - `record/taxonomy/` and `finops/enrich/` (`validate.go`, `resolve.go`);
 - `finops/enrich/share/`;
@@ -104,7 +104,8 @@ trend case `04-cost-hierarchy-without-region` is updated there too.
 **Done when.**
 - Every `map`, `share` and `trend` reference case passes, unchanged from `claude/cases-sct`.
 - On the mock pipeline, every `cost` record's `service_urn` matches
-  `<account_urn>:geo:global:cat:<category>:svc:<service code>`, and exactly one service is `other` with
+  `<account_urn>:geo:<geo code>:cat:<category>:svc:<service code>`, `<geo code>` from
+  `templates/geo-regions.yaml` (`global` when the row has no region), and exactly one service is `other` with
   one `service-uncategorized` finding (shown in the PR; release criterion 4).
 - `go run -tags=no_duckdb_arrow ./scripts/check` all PASS, with `docs PASS`.
 

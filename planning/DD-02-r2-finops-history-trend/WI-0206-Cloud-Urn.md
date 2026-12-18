@@ -4,8 +4,7 @@
 
 History starts on the estate URN of [D-072](../DECISIONS.md#d-072), which replaces
 [D-071](../DECISIONS.md#d-071)'s grammar. `lz-tree` and `map` write `lzc`, `org`, `wkl` and `svc`
-before any command takes `--save`. **Rewritten 2026-12-17 (D-072); dispatch waits on
-[Q-011](../DECISIONS.md#q-011).**
+before any command takes `--save`. **Rewritten 2026-12-17 (D-072, D-073).**
 
 ## Contracts
 
@@ -36,12 +35,12 @@ services:
 
 | Level | Id |
 |---|---|
-| `lzc` | the CSP, `aws`; the landing-zone code stays the node's `lz` field |
+| `lzc` | `<csp>-<lz code>` (`aws-nsap`), or the bare CSP (`aws`) when the landing zone has no code ([D-073](../DECISIONS.md#d-073)) |
 | `org` | the last OU segment, slugged (D-053); the root is `root`; the full path stays the node's `ou_path` field |
 | `wkl` | the account label: the account's taxonomy `code` lowercased, else its slugged name, else the account id |
 | `svc` | the service `code` whose `name` is the cost row's `service`; the slug of that name when it matches the id rule and no entry does |
 
-`lz_urn` is `urn:tnt:<tenant>:lzc:<csp>`. `ou_urn` appends `:org:<last OU>`.
+`lz_urn` is `urn:tnt:<tenant>:lzc:<lzc>`. `ou_urn` appends `:org:<last OU>`.
 `account_urn` appends `:wkl:<label>`. `service_urn` appends `:svc:<service code>`.
 Two accounts with one label under one OU are `urn-id-invalid`, naming both account ids.
 
@@ -85,11 +84,54 @@ that branch. Don't edit `testdata/cases/`.
 
 **Done when.**
 - The production sketch's account URN is
-  `urn:tnt:cloudinfra:lzc:aws:org:production:wkl:productionapp1` for account `ProductionApp1`
-  (`111222333444`) under `/Workload/Production`, matching Cloudtinuum's.
+  `urn:tnt:cloudinfra:lzc:aws-nsap:org:production:wkl:productionapp1` for account
+  `ProductionApp1` (`111222333444`) under `/Workload/Production` in landing zone `nsap`, and the
+  prefix up to `:svc:ec2` of `record/urn/testdata/cases/estate-urn-01.yaml` matches.
 - On the mock pipeline, every cloud URN matches the id rule, `service_urn` ends in `:svc:ec2`
   for `Amazon Elastic Compute Cloud - Compute`, and no URN segment is longer than 30
   (shown in the PR).
+- `go run -tags=no_duckdb_arrow ./scripts/check` all PASS, with `docs PASS`.
+
+**Verify.** `go run -tags=no_duckdb_arrow ./scripts/check`
+
+## WO-0206-B — One Business tree
+
+**Assignee:** open
+**Depends on:** WO-0206-A
+**Packages:**
+- `record/taxonomy/` and `record/urn/`
+- `record/schema/` (the `team_urn` field, `zone_split`)
+- `finops/enrich/` (`validate`, `map`, `share`) and `xops/enrich/` (`lz-tree`)
+- `xops/report/` (`tree`), the demo taxonomies, fixtures and golden files whose URNs change
+- `templates/taxonomy.yaml`, `templates/geo-regions.yaml` (new), `docs/user/` (`taxonomy.md`,
+  `records.md`, `findings.md`)
+
+**Reference cases.** The planner puts the expected Business tree URNs on a branch before
+dispatch. Merge that branch. Don't edit `testdata/cases/`.
+
+**Goal.** The taxonomy is one chain, BusinessUnit › Project › CostCenter › App › OwnerTeam ›
+Environment, named by one Business tree URN ([D-072](../DECISIONS.md#d-072),
+[D-073](../DECISIONS.md#d-073)).
+
+**In scope.**
+- The nested taxonomy reads the single chain. `owner_teams` under cost centers, `ref_urn_cct`
+  and `ref_urn_ont` are gone; a file that still has them is `taxonomy-invalid` (error), naming
+  the key.
+- OwnerTeam: `code`, `name`, optional `contact_email`. One `code` under several Apps is one
+  team; a differing `name` or `contact_email` is `taxonomy-team-mismatch` (error).
+- Codes 3–30 characters (`taxonomy-invalid-id`).
+- `urn:tnt:<t>:bzu:…:prj:…:cct:…:app:…:ont:…:env:…`; `env_urn` and its prefixes on `cost`.
+- `zone_split` on an account; `templates/geo-regions.yaml`; `geo-unmapped` (error).
+
+**Out of scope.** `geo`, `cat`, `grs`, `usg` in the cost URN (WO-0301-A and later). `--save`.
+
+**Done when.**
+- `templates/taxonomy.yaml`, rewritten to the single chain with tenant `testtnt`, validates, and
+  its production Environment's URN is
+  `urn:tnt:testtnt:bzu:eng:prj:core:cct:cc-core:app:api:ont:platform:env:prod`. The demo
+  taxonomies are rewritten too and the mock pipeline still runs (shown in the PR).
+- A file with `ref_urn_cct`, a team with two names, and a 31-character code each stop
+  `validate` with their finding (tests).
 - `go run -tags=no_duckdb_arrow ./scripts/check` all PASS, with `docs PASS`.
 
 **Verify.** `go run -tags=no_duckdb_arrow ./scripts/check`

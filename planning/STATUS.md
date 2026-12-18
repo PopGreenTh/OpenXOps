@@ -16,7 +16,7 @@ Written by Claude only. Status values: see [README.md](README.md#status-values).
 | [Q-008](DECISIONS.md#q-008): `scripts/check` leaves gitignored mock cache under `data/mock/` | — | open |
 | [Q-009](DECISIONS.md#q-009): two OUs whose names slug to the same id share one URN | — | closed by D-059 |
 | [Q-010](DECISIONS.md#q-010): DD-03 planner defaults (Directus, plan types, run-rate base, variance grading, lookup, packages) | — | closed by D-069 |
-| [Q-011](DECISIONS.md#q-011): D-072's open details (Business tree URN, zone split, region table, `usg`/`grs` values, Work Orders) | WO-0206-A, WO-0206-B, WO-0301-A | open |
+| [Q-011](DECISIONS.md#q-011): D-072's open details (Business tree URN, zone split, region table, `usg`/`grs` values, Work Orders) | — | closed by D-073 |
 
 ## DD-01 — Release 1: AWS cost owned by Project › App › Environment
 
@@ -128,8 +128,9 @@ WI-0107 Contracts clarified 2026-10-27 during PR #24's review: `environment` and
 
 | Work Order | Assignee | Depends on | Status | Issue | PR | Branch | Revisions |
 |---|---|---|---|---|---|---|---|
-| [WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md#wo-0206-a--cloud-urn) | open | Release 1, Q-011 | not started (rewritten to D-072) | — | — | — | 0 |
-| [WO-0201-A](DD-02-r2-finops-history-trend/WI-0201-History.md#wo-0201-a--history-store-and---save) | open | Release 1, WO-0101-B, WO-0206-A | not started | — | — | — | 0 |
+| [WO-0206-A](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md#wo-0206-a--cloud-urn) | open | Release 1 | not started (rewritten to D-072, D-073) |
+| [WO-0206-B](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md#wo-0206-b--one-business-tree) | open | WO-0206-A | not started | — | — | — | 0 | — | — | — | 0 |
+| [WO-0201-A](DD-02-r2-finops-history-trend/WI-0201-History.md#wo-0201-a--history-store-and---save) | open | Release 1, WO-0101-B, WO-0206-A, WO-0206-B | not started | — | — | — | 0 |
 | [WO-0201-B](DD-02-r2-finops-history-trend/WI-0201-History.md#wo-0201-b--first_seen-and-last_changed-on-the-inventory) | open | WO-0201-A | not started | — | — | — | 0 |
 | [WO-0202-A](DD-02-r2-finops-history-trend/WI-0202-Focus.md#wo-0202-a--focus-cost-and-duckdb) | open | Release 1, WO-0101-B | not started | — | — | — | 0 |
 | [WO-0202-B](DD-02-r2-finops-history-trend/WI-0202-Focus.md#wo-0202-b--aws-focus) | open | WO-0202-A | not started | — | — | — | 0 |

@@ -1075,7 +1075,8 @@ Amends [D-049](#d-049), [D-056](#d-056), [D-057](#d-057) to [D-061](#d-061) and
   ```
 
   - No `dom` segment; the domain stays a field on the node.
-  - `lzc` is the CSP (`aws`); the landing-zone code stays a field.
+  - `lzc` is Cloudtinuum's landing-zone code: `<csp>-<lz code>` (`aws-nsap`), or the bare CSP
+    (`aws`) for a tenant whose landing zone has no code (corrected by [D-073](#d-073)).
   - `org` is the last OU segment, slugged (D-053); the full path stays in a field. The root is
     `root`.
   - `wkl` is the account label: the account's taxonomy `code`, lowercased, else the slugged
@@ -1095,12 +1096,12 @@ Amends [D-049](#d-049), [D-056](#d-056), [D-057](#d-057) to [D-061](#d-061) and
 The sketch's production EC2 line becomes:
 
 ```text
-urn:tnt:cloudinfra:lzc:aws:org:production:wkl:productionapp1:geo:sg-01/1a:cat:compute:svc:ec2:grs:backend/ec2-prdapp1:usg:boxusage.c6i.xlarge.linux
+urn:tnt:cloudinfra:lzc:aws-nsap:org:production:wkl:productionapp1:geo:sg-01/1a:cat:compute:svc:ec2:grs:backend/prdapp1:usg:boxusage.c6i.xlarge.linux
 ```
 
 ## Q-011
 
-**D-072's open details** (planner, 2026-12-17). Leanings in brackets.
+**D-072's open details** (planner, 2026-12-17). Leanings in brackets. **Closed by [D-073](#d-073)** (repo owner, 2026-12-18: "Accept the leanings").
 
 1. **Business tree URN.** The Business Value and Project Component URNs become one. [One chain
    with the existing tags: `urn:tnt:<t>:bzu:<bu>:prj:<p>:cct:<cc>:app:<a>:ont:<team>:env:<e>`.
@@ -1116,3 +1117,30 @@ urn:tnt:cloudinfra:lzc:aws:org:production:wkl:productionapp1:geo:sg-01/1a:cat:co
 5. **Work Orders.** [WO-0206-A rewritten (estate URN to `wkl`, plus `svc`); a new WO-0206-B
    for the single-chain taxonomy and the Business tree URN, after WO-0206-A and before
    WO-0201-A; WO-0301-A rewritten for `geo`, `cat`, `grs`, `usg`.]
+
+## D-073
+
+**D-072's details: one Business tree URN, zone split, region table, a shared URN case, and the
+Work Orders** (repo owner, 2026-12-18: "Accept the leanings" on [Q-011](#q-011)). Corrects D-072's
+`lzc`.
+
+- **Business tree URN.** The Business Value and Project Component URNs become one chain with the
+  existing tags: `urn:tnt:<t>:bzu:<bu>:prj:<project>:cct:<cc>:app:<app>:ont:<team>:env:<env>`.
+  A `cost` record's `env_urn` is that URN; `bu_urn`, `project_urn`, `cc_urn`, `app_urn` and
+  `team_urn` are its prefixes. `UNALLOC` keeps its D-021 meaning at whichever level it stops.
+- **`lzc` corrected.** D-072 said "the CSP". Cloudtinuum codes a landing zone `<csp>-<suffix>`
+  (its D-071 §2), so `lzc` is `<csp>-<lz code>` (`aws-nsap`), or the bare CSP when the
+  taxonomy's landing zone has no code. The CSP stays the node's `csp` field.
+- **Zone split.** An account carries `zone_split: true` in the taxonomy to file its rows under
+  `<iso>/<zone suffix>`; otherwise the zone stays on the record as `availability_zone`.
+- **Region table.** `templates/geo-regions.yaml` (`csp`, `region`, `geo_code`, `name`), copied from
+  Cloudtinuum's `geo_regions` migration, which stays the source. A row whose region is missing is
+  `geo-unmapped` (error), naming the region; a row with no region is `global`.
+- **`grs` and `usg` values** follow Cloudtinuum's import rules, pinned by one shared case,
+  `record/urn/testdata/cases/estate-urn-01.yaml`, written by Cloudtinuum's planner and copied
+  byte for byte (Cloudtinuum-Plan `planning/reference/shared-cases/`). `grs` and `usg` need a
+  resource-level source (FOCUS, Release 2); Cost Explorer rows stop at `svc`.
+- **Work Orders.** WO-0206-A (estate URN to `svc`) as rewritten; a new WO-0206-B (the single
+  chain, OwnerTeam as a team, 30-character codes, the Business tree URN, `zone_split`, the region
+  table) after WO-0206-A and before WO-0201-A; WO-0301-A rewritten for `geo` from the region
+  table, `cat` and `svc`. `grs` and `usg` get their own Work Order once FOCUS lands.
