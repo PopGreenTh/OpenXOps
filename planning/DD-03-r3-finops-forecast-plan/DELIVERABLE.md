@@ -90,7 +90,7 @@ node are checked against the taxonomy when the line is read (WI-0302); they neve
 3. Every reference case under `finops/analyze/forecast/testdata/cases/` and
    `finops/analyze/variance/testdata/cases/` passes, unchanged.
 4. On the mock, every `cost` record's `service_urn` has the shape
-   `<account_urn>:geo:global:csc:<category>/<service code>`, and every `map` and `share`
+   `<account_urn>:geo:global:csc:<short category>/<service code>`, and every `map` and `share`
    reference case still passes.
 5. A plan line naming a URN the taxonomy doesn't hold, or contradicting it, never reaches the
    output; it gives a finding.

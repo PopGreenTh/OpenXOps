@@ -100,7 +100,7 @@ follow [D-071](DECISIONS.md#d-071) from
 | `lz_urn` | `urn:tnt:<tenant>:dom:<domain>:lzc:<lz>` |
 | `ou_urn` | `<lz_urn>:org:<ou path>` |
 | `account_urn` | `<ou_urn>:wkl:<slugged name>-<account id>` |
-| `service_urn` | `<account_urn>:csc:<category>/<service code>` ([D-075](DECISIONS.md#d-075)) |
+| `service_urn` | `<account_urn>:csc:<short category>/<service code>` ([D-075](DECISIONS.md#d-075)) |
 
 Each segment matches `^[a-z0-9.+=@_/-]{3,30}$`, and the whole cloud URN is at most 353
 characters. `geo` and `csc` are inserted between the account and the resource levels in Release 3

@@ -1190,14 +1190,15 @@ only" boundary with Cloudtinuum is unchanged.
 
 ## D-075
 
-**Category and service are one estate-URN segment, `csc:<cat>/<svc>`** (repo owner, 2026-12-21:
-"we combine cat and svc together as csc:<cat>/<svc>"). Supersedes the separate `cat` and `svc`
-segments of [D-072](#d-072) and [D-073](#d-073). The other estate-URN segments are unchanged.
+**Category and service are one estate-URN segment, `csc:<short category>/<svc>`** (repo owner,
+2026-12-21: "we combine cat and svc together as csc:<cat>/<svc>", then "`<cat>` is short
+category"). Supersedes the separate `cat` and `svc` segments of [D-072](#d-072) and
+[D-073](#d-073). The other estate-URN segments are unchanged.
 
 The cloud URN is:
 
 ```text
-urn:tnt:<tenant>:lzc:<csp[-lz-code]>:org:<last-ou>:wkl:<account-label>:geo:<iso>:csc:<cat>/<svc>:grs:<group>/<resource>:usg:<usage>
+urn:tnt:<tenant>:lzc:<csp[-lz-code]>:org:<last-ou>:wkl:<account-label>:geo:<iso>:csc:<short-category>/<svc>:grs:<group>/<resource>:usg:<usage>
 ```
 
 Cloudtinuum's billing URN for the same resource stays this URN with `bill:<YYYY-MM>:` after the
@@ -1209,16 +1210,18 @@ Example, the D-072 production EC2 line:
 urn:tnt:cloudinfra:lzc:aws-nsap:org:production:wkl:productionapp1:geo:sg-01/1a:csc:compute/ec2:grs:backend/prdapp1:usg:boxusage.c6i.xlarge.linux
 ```
 
-- **`csc`.** One segment. Its id is `<category>/<service>`: the category code, a slash, and the
-  service code. There is no separate `cat` segment and no separate `svc` segment. A slash inside
-  the id is already legal under the id rule `^[a-z0-9.+=@_/-]{3,30}$`.
-- **Length.** Each of `cat` and `svc` may itself be up to 30 characters, so `<cat>/<svc>` can be
-  up to 61. The whole `csc` id must still match the id rule. A `csc` id longer than 30, shorter
+- **`csc`.** One segment. Its id is `<short category>/<service>`. The short category is the
+  category's taxonomy `code` (`compute`), not its display `name` (`Compute`). The service is the
+  service `code` (`ec2`). There is no separate `cat` segment and no separate `svc` segment. A
+  slash inside the id is already legal under the id rule `^[a-z0-9.+=@_/-]{3,30}$`.
+- **Length.** The short category is still a code under that id rule, so it may be up to 30
+  characters, and the service code may be up to 30. `<short category>/<svc>` can therefore be up
+  to 61. The whole `csc` id must still match the id rule. A `csc` id longer than 30, shorter
   than 3, or otherwise outside the rule is `urn-id-invalid` (error): the command stops and names
   the level and the value. The id is not cut and not hashed.
 - **`service_urn`.** When the service level is written, `service_urn` ends in
-  `:csc:<category>/<service>`. `service_category_urn` is no longer a cloud URN prefix: the
-  category is inside `csc`, not a parent segment.
+  `:csc:<short category>/<service>`. `service_category_urn` is no longer a cloud URN prefix: the
+  short category is inside `csc`, not a parent segment.
 - **When it is written.** `csc` needs both the category and the service. WO-0206-A does not write
   `geo` or a category, so it stops the cost URN at `wkl`. WO-0301-A writes `geo` and `csc`.
   `grs` and `usg` stay with their later Work Order. Cost Explorer rows stop at `wkl` until
@@ -1228,4 +1231,4 @@ urn:tnt:cloudinfra:lzc:aws-nsap:org:production:wkl:productionapp1:geo:sg-01/1a:c
   shared copy must use `:csc:compute/ec2` before that case can pin this grammar.
 - **Work Orders.** WO-0206-A's Done-when lines that name `:svc:ec2` change: the account URN still
   ends at `:wkl:productionapp1`, and the service segment is not this Work Order's. WO-0301-A's
-  Done-when changes from `:cat:<category>:svc:<service>` to `:csc:<category>/<service>`.
+  Done-when changes from `:cat:<category>:svc:<service>` to `:csc:<short category>/<service>`.

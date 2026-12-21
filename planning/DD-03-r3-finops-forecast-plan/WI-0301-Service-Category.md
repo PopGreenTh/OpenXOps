@@ -53,7 +53,7 @@ Every `cost` record `map` writes gains:
 | `region` | the record's `region` if it has one (FOCUS), else `""` |
 | `geo_urn` | `<account_urn>:geo:<iso3166-2>-<zone or region>` (D-071), or `<account_urn>:geo:global` when `region` is `""` |
 | `service_category` | the category whose service codes include the record's service, else `other` |
-| `service_urn` | `<geo_urn>:csc:<service_category>/<service code>` ([D-075](../DECISIONS.md#d-075)) |
+| `service_urn` | `<geo_urn>:csc:<short category>/<service code>` ([D-075](../DECISIONS.md#d-075)). The short category is the category `code`. |
 
 - A service in no category gives `service-uncategorized` (warning, subject the service name), once
   per service and run.
@@ -102,7 +102,7 @@ trend case `04-cost-hierarchy-without-region` is updated there too.
 **Done when.**
 - Every `map`, `share` and `trend` reference case passes, unchanged from `claude/cases-sct`.
 - On the mock pipeline, every `cost` record's `service_urn` matches
-  `<account_urn>:geo:<geo code>:csc:<category>/<service code>`, `<geo code>` from
+  `<account_urn>:geo:<geo code>:csc:<short category>/<service code>`, `<geo code>` from
   `templates/geo-regions.yaml` (`global` when the row has no region), and exactly one service is `other` with
   one `service-uncategorized` finding (shown in the PR; release criterion 4).
 - `go run -tags=no_duckdb_arrow ./scripts/check` all PASS, with `docs PASS`.

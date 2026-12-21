@@ -52,7 +52,7 @@ One collection, `finops_lines` by default, one row per month and node:
 ### Service URNs
 
 `plan-lines` builds `service_urn` from the row, as `map` does for `cost` (WI-0301):
-`service_urn` = `<account_urn>:geo:global:csc:<service_category>/<service code>`
+`service_urn` = `<account_urn>:geo:global:csc:<short category>/<service code>`
 ([D-075](../DECISIONS.md#d-075)). A row with `service_category` and no
 `account_urn`, or `service` and no `service_category`, is `plan-line-hierarchy`. So is a
 `service` the taxonomy files under another category.

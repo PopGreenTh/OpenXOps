@@ -39,7 +39,7 @@ services:
 | `lzc` | `<csp>-<lz code>` (`aws-nsap`), or the bare CSP (`aws`) when the landing zone has no code ([D-073](../DECISIONS.md#d-073)) |
 | `org` | the last OU segment, slugged (D-053); the root is `root`; the full path stays the node's `ou_path` field |
 | `wkl` | the account label: the account's taxonomy `code` lowercased, else its slugged name, else the account id |
-| `csc` | `<category>/<service>` ([D-075](../DECISIONS.md#d-075)). Written by WO-0301-A, not by this Work Item. The whole id matches the id rule; a longer id is `urn-id-invalid`. |
+| `csc` | `<short category>/<service>` ([D-075](../DECISIONS.md#d-075)). The short category is the category `code`. Written by WO-0301-A, not by this Work Item. The whole id matches the id rule; a longer id is `urn-id-invalid`. |
 
 `lz_urn` is `urn:tnt:<tenant>:lzc:<lzc>`. `ou_urn` appends `:org:<last OU>`.
 `account_urn` appends `:wkl:<label>`. This Work Item does not write `service_urn`.
