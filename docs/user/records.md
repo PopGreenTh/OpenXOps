@@ -65,6 +65,7 @@ Project tag total from Cost Explorer (level 1).
 | `account_id` | string | yes | Linked account ID. |
 | `project_tag` | string | yes | Project tag value (`""` = untagged). |
 | `lz` | string | no | The tenant's landing zone code, when `--taxonomy` is used (`--lz` defaults to it). |
+| `source` | string | no | `focus` when `xops sense focus-cost` wrote the record; not set by `aws-cost`. |
 
 ## `cost`
 
@@ -85,6 +86,9 @@ Service and App tag cost from Cost Explorer (level 2), or enriched after `map` /
 | `account_id` | string | yes | Linked account ID. |
 | `service` | string | yes | AWS service name. |
 | `app_tag` | string | yes | App tag value on the row (`""` = untagged). |
+| `region` | string | no | The cloud region (`us-east-1`), `""` when the row has none. Set by `xops sense focus-cost` from FOCUS `RegionId`; `aws-cost` does not set it. |
+| `feature_tag` | string | no | The Feature tag value (`""` = none). Set by `xops sense focus-cost`. |
+| `source` | string | no | `focus` when `xops sense focus-cost` wrote the record; not set by `aws-cost`. |
 | `lz` | string | no | The tenant's landing zone code, when `--taxonomy` is used (`--lz` defaults to it). |
 | `app` | string | no | Resolved App id after `map` / `share` (`unalloc`, or `invalid` for a tag that names no App the account serves). |
 | `project` | string | no | Resolved Project code. |
@@ -188,3 +192,20 @@ Validation or mapping issue emitted as a record (stdout); severity `error` makes
 | `subject` | string | yes | What the finding refers to. |
 | `message` | string | yes | Human-readable detail. |
 | `command` | string | yes | Command that emitted the finding. |
+
+## `focus_file`
+
+A FOCUS export file on disk (D-014, D-038). `finops sense aws-focus` writes one record per file it
+cached for a month, and `xops sense focus-cost` reads the files they name.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `kind` | string | yes | Always `focus_file`. |
+| `tenant` | string | yes | Tenant id, the `--tenant` of the command that wrote the record (D-045). |
+| `csp` | string | yes | Cloud provider (`aws`). |
+| `lz` | string | yes | The tenant's landing zone code. |
+| `management_account` | string | yes | Management account ID the export belongs to. |
+| `period` | string | yes | Month the file was fetched for, `YYYY-MM`. |
+| `path` | string | yes | Local path of the file, ending `.parquet` or `.csv`. |
+| `bytes` | number | yes | Size of the file in bytes. |
+| `closed` | bool | yes | `true` when the month is complete, so its files are not fetched again. |

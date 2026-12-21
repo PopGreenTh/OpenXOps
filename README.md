@@ -17,10 +17,11 @@ writes other formats.
 
 ## Quick start (`--mock`)
 
-Needs [Go 1.22+](https://go.dev/dl/). From the repo root:
+Needs [Go 1.22+](https://go.dev/dl/) and, for the FOCUS reader, a C compiler (`build-essential` on
+Debian and Ubuntu; see [docs/develop.md](docs/develop.md)). From the repo root:
 
 ```bash
-go run ./scripts/check
+go run -tags=no_duckdb_arrow ./scripts/check
 go run ./xops sense aws-accounts --tenant testtnt --mock > accounts.jsonl
 go run ./finops sense aws-cost --tenant testtnt --mock > cost.jsonl
 go run ./finops enrich map --tenant testtnt --taxonomy finops/enrich/testdata/demo-taxonomy.yaml \
@@ -39,6 +40,17 @@ go run ./xops enrich lz-tree --tenant testtnt --taxonomy xops/enrich/testdata/de
 go run ./xops report tree --tenant testtnt --from-node tree.jsonl --out tree.yaml
 ```
 
+Cost with region and a Feature tag can come from a FOCUS export instead of Cost Explorer.
+`xops sense focus-cost` turns FOCUS `.csv` or `.parquet` files into the same `cost` records, so
+`map` and `share` work on them unchanged (the mock export has 25 months):
+
+```bash
+go run -tags=no_duckdb_arrow ./xops sense focus-cost --tenant testtnt \
+  --file xops/sense/testdata/focus/2026-09.csv > focus-cost.jsonl
+go run ./finops enrich map --tenant testtnt --taxonomy finops/enrich/testdata/demo-taxonomy.yaml \
+  --from-accounts accounts.jsonl --from-cost focus-cost.jsonl > focus-map.jsonl
+```
+
 ## Documentation
 
 | Audience | Start here |
@@ -46,4 +58,4 @@ go run ./xops report tree --tenant testtnt --from-node tree.jsonl --out tree.yam
 | Users | [docs/user/getting-started.md](docs/user/getting-started.md) — full walkthrough, AWS setup, taxonomy, commands, records, findings |
 | Developers | [docs/develop.md](docs/develop.md) — build, debug, add commands (Linux-first) |
 
-Run `go run ./scripts/check` (or `task check`) before opening a pull request.
+Run `go run -tags=no_duckdb_arrow ./scripts/check` (or `task check`) before opening a pull request.

@@ -24,5 +24,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      # DuckDB (D-022) needs CGO and a C compiler: ubuntu-latest has gcc and g++.
       - name: Verify
-        run: go run ./scripts/check
+        env:
+          CGO_ENABLED: "1"
+        run: go run -tags=no_duckdb_arrow ./scripts/check

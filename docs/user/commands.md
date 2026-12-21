@@ -24,7 +24,7 @@ before it reads anything. Records hold the tenant as written; URNs hold it in lo
 ## Chaining and Pipelines (D-004)
 
 OpenXOps commands are designed to chain via standard pipes (`|`) or via intermediate JSON Lines files:
-- **Sense** commands emit raw records (`ou`, `account`, `project_tag_cost`, `cost`).
+- **Sense** commands emit raw records (`ou`, `account`, `project_tag_cost`, `cost`; `focus-cost` turns FOCUS files into the same `cost` records).
 - **Enrich** commands read records from stdin (or `--from-<kind>`) and stream enriched records to stdout.
 - **Analyze** and **Enforce** evaluate changes or rule violations.
 - **Report** commands format records into terminal tables, CSV directories, Excel workbooks, or nested YAML trees.
@@ -75,6 +75,38 @@ List an AWS Organization as `ou` and `account` records (OUs first, then accounts
 **Writes:** `ou`, `account`; may emit `finding` (`ou-path-ambiguous`).
 
 **Example:** `go run ./xops sense aws-accounts --tenant testtnt --mock > accounts.jsonl`
+
+## `xops sense focus-cost`
+
+Turn FOCUS cost files (D-014) into the `project_tag_cost` and `cost` records `aws-cost` writes, with
+the region and a Feature tag added. FOCUS is opt-in: `aws-cost` stays the default source of cost.
+The command reads the files with DuckDB, so it needs a C compiler to build ([develop.md](../develop.md)).
+
+**Flags:** `--tenant ID` (required), `--file PATH` (repeatable) or `--from-focus FILE` for
+`focus_file` records (from a pipe, or a file), `--metric` (`UnblendedCost` reads `BilledCost`,
+the default; `AmortizedCost` reads `EffectiveCost`; any other metric is an error), `--app-tag`
+(`App`), `--project-tag` (`Project`) and `--feature-tag` (`Feature`), the keys read from the `Tags`
+column. `--file` is an input of its own: stdin is read only when neither `--file` nor
+`--from-focus` is given.
+
+**Reads:** FOCUS 1.0 files ending `.parquet` or `.csv`, any other extension is an error naming the
+file. The columns used are `BillingAccountId`, `SubAccountId`, `ProviderName`, `ChargePeriodStart`,
+`ServiceName`, `RegionId`, `BillingCurrency`, `BilledCost`, `EffectiveCost` and `Tags` (a JSON
+object); a file without one is an error naming the file and the column. Rows are grouped by the
+month of `ChargePeriodStart` (monthly only), and the cost is summed exactly.
+
+**Writes:** `project_tag_cost` (one per account, Project tag value and period), then `cost` (one per
+account, service, region, App tag value, Feature tag value and period), in `aws-cost`'s order.
+`management_account` is `BillingAccountId`, `csp` is `ProviderName` in lower case, tag values are
+trimmed and a missing tag is `""`. Every record has `source: focus`; `cost` also has `region` and
+`feature_tag`. The month of today is `estimated`. The `service_urn` and the other URN fields are
+`map`'s to add, and the region is not in the URN. Every input `focus_file` record passes through
+after the output, and one of another tenant stops the command.
+
+**Example:** `go run -tags=no_duckdb_arrow ./xops sense focus-cost --tenant testtnt --file xops/sense/testdata/focus/2026-09.csv`
+
+The mock export is one file per month for 25 months (`xops/sense/testdata/focus/`). For every month
+its totals equal the ones `aws-cost --mock` gives.
 
 ## `finops sense aws-cost`
 
