@@ -1174,10 +1174,15 @@ only" boundary with Cloudtinuum is unchanged.
   keeps supporting Cloudtinuum through the files of D-072.
 - **Binding only once published.** The repo owner adds `LICENSE` with the PolyForm Shield 1.0.0
   text and the required notice `Required Notice: Copyright 2026 Chanin Sainumkheaw
-  (https://github.com/PopGreenTh/OpenXOps)`, and changes the README's licence line to: free for
+  (https://github.com/PopGreenTh/OpenXOps)` and the line `Licensor Line of Business: Cloudtinuum
+  managed cloud operations, FinOps and billing services`, and changes the README's licence line to: free for
   your own use; no commercial product, hosted service or paid use for others without the
   licensor's permission. Until `LICENSE` is in the public repository, the code is all rights
   reserved.
+- **Line of Business line** (repo owner, 2026-12-21: "Keep it and amend D-074"). The licence's
+  *Discontinued Products* clause lets anyone compete with a product the licensor has stopped
+  providing, unless `LICENSE` names that line of business. Naming Cloudtinuum's line keeps the ban
+  on competing with Cloudtinuum even if Cloudtinuum pauses. It names Cloudtinuum publicly.
 - **Contributions.** The CLA of D-023 and D-024 stands: no outside contribution is merged without
   one. Dependencies stay under licences that allow this use (MIT, BSD, Apache 2.0 and the like).
 - This is the planner's recording of the owner's rule, not legal advice; the owner may have a
