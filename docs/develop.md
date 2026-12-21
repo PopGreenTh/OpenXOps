@@ -50,7 +50,7 @@ Then `git clone` and `task check` as above.
 
 ## C toolchain (DuckDB)
 
-`xops sense focus-cost` reads FOCUS files with DuckDB (`github.com/marcboeker/go-duckdb` v1.7.1, MIT),
+`xops sense focus-cost` reads FOCUS files with DuckDB (`github.com/marcboeker/go-duckdb` v1.8.2, MIT),
 which is C++ linked through CGO. Without a C compiler the build fails.
 
 - **Linux (Debian, Ubuntu):** `sudo apt install build-essential` (gcc and g++). `ubuntu-latest`

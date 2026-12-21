@@ -8,7 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/costexplorer v1.40.0
 	github.com/aws/aws-sdk-go-v2/service/organizations v1.27.0
 	github.com/aws/smithy-go v1.20.4
-	github.com/marcboeker/go-duckdb v1.7.1
+	github.com/marcboeker/go-duckdb v1.8.2
 	github.com/spf13/cobra v1.8.1
 	github.com/xuri/excelize/v2 v2.8.1
 	gopkg.in/yaml.v3 v3.0.1
