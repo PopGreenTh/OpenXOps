@@ -132,13 +132,13 @@ WI-0107 Contracts clarified 2026-10-27 during PR #24's review: `environment` and
 | [WO-0206-B](DD-02-r2-finops-history-trend/WI-0206-Cloud-Urn.md#wo-0206-b--one-business-tree) | open | WO-0206-A | not started | — | — | — | 0 | — | — | — | 0 |
 | [WO-0201-A](DD-02-r2-finops-history-trend/WI-0201-History.md#wo-0201-a--history-store-and---save) | open | Release 1, WO-0101-B, WO-0206-A, WO-0206-B | not started | — | — | — | 0 |
 | [WO-0201-B](DD-02-r2-finops-history-trend/WI-0201-History.md#wo-0201-b--first_seen-and-last_changed-on-the-inventory) | open | WO-0201-A | not started | — | — | — | 0 |
-| [WO-0202-A](DD-02-r2-finops-history-trend/WI-0202-Focus.md#wo-0202-a--focus-cost-and-duckdb) | open | Release 1, WO-0101-B | to do | [#103](https://github.com/PopGreenTh/OpenXOps/issues/103) | — | — | 0 |
-| [WO-0202-B](DD-02-r2-finops-history-trend/WI-0202-Focus.md#wo-0202-b--aws-focus) | open | WO-0202-A | not started | — | — | — | 0 |
+| [WO-0202-A](DD-02-r2-finops-history-trend/WI-0202-Focus.md#wo-0202-a--focus-cost-and-duckdb) | Claude Code implementer session (claimed on issue) | Release 1, WO-0101-B | merged | [#103](https://github.com/PopGreenTh/OpenXOps/issues/103) | [#105](https://github.com/PopGreenTh/OpenXOps/pull/105) | `claude-impl/wo-0202-a-focus-cost` | 0 |
+| [WO-0202-B](DD-02-r2-finops-history-trend/WI-0202-Focus.md#wo-0202-b--aws-focus) | open | WO-0202-A | to do | [#106](https://github.com/PopGreenTh/OpenXOps/issues/106) | — | — | 0 |
 | [WO-0203-A](DD-02-r2-finops-history-trend/WI-0203-Analyze-Trend.md#wo-0203-a--trend) | open | WO-0201-A, WO-0105-A | not started | — | — | — | 0 |
 | [WO-0204-A](DD-02-r2-finops-history-trend/WI-0204-Analyze-Impact.md#wo-0204-a--impact) | open | WO-0203-A, WO-0107-A | not started | — | — | — | 0 |
 | [WO-0205-A](DD-02-r2-finops-history-trend/WI-0205-As-Reported.md#wo-0205-a--snapshots-and---as-reported) | open | WO-0201-A, WO-0105-A | not started | — | — | — | 0 |
 
-WO-0202-A (#103) dispatched 2026-12-21 on the repo owner's go-ahead. WO-0206-A, also asked for, is held for two reasons. Its reference cases aren't cut yet: `claude/cases-cloud-urn` holds WO-0111-C's D-059 URNs, not D-071's. And it shares `record/schema/` with WO-0202-A, and two Work Orders on one package don't run at once (README, *Sizing*). It is dispatched once its cases branch exists and WO-0202-A has merged.
+WO-0202-A merged 2026-12-21 (#105, `5b0e72d`). WO-0202-B dispatched the same day as #106 on the repo owner's go-ahead. WO-0206-A stays held: its estate-URN cases are not on a branch yet (`claude/cases-cloud-urn` still holds the D-059 URNs), and it shares `record/taxonomy` and `finops/enrich` with WO-0202-B, so the two do not run at once.
 
 DD-02 written 2026-10-27 with 8 reference cases (`finops/analyze/testdata/cases/trend/`, `…/impact/`); Q-006 closed by D-042; dispatch waits for the Release 1 tag.
 
