@@ -6,7 +6,7 @@ import (
 )
 
 func TestEveryContractKindHasSchema(t *testing.T) {
-	want := []string{"ou", "account", "cost", "project_tag_cost", "allocation", "change", "finding", "node"}
+	want := []string{"ou", "account", "cost", "project_tag_cost", "allocation", "change", "finding", "node", "focus_file"}
 	for _, k := range want {
 		if _, ok := ByKind[k]; !ok {
 			t.Fatalf("missing schema for kind %q", k)
@@ -233,5 +233,58 @@ func TestNodeAliasIsAnOptionalString(t *testing.T) {
 	rec["alias"] = 5.0
 	if err := Validate("tree.jsonl", 1, rec, check); err == nil {
 		t.Fatal("a non-string alias must be rejected")
+	}
+}
+
+func TestFocusFileSchema(t *testing.T) {
+	check := map[string]struct{}{"focus_file": {}}
+	rec := map[string]any{
+		"kind": "focus_file", "tenant": "testtnt", "csp": "aws", "lz": "main", "management_account": "111111111111",
+		"period": "2026-09", "path": "data/cache/aws/focus/111111111111/2026-09/a.parquet", "bytes": 1024.0, "closed": true,
+	}
+	if err := Validate("files.jsonl", 1, rec, check); err != nil {
+		t.Fatalf("a complete focus_file must pass: %v", err)
+	}
+	for _, f := range ByKind["focus_file"].Fields {
+		if f.Name == "kind" { // a record without a kind is not checked at all
+			continue
+		}
+		if !f.Required {
+			t.Errorf("focus_file.%s should be required", f.Name)
+		}
+		bad := map[string]any{}
+		for k, v := range rec {
+			if k != f.Name {
+				bad[k] = v
+			}
+		}
+		if err := Validate("files.jsonl", 2, bad, check); err == nil || !strings.Contains(err.Error(), `"`+f.Name+`"`) {
+			t.Errorf("without %s: error = %v, want a missing field naming it", f.Name, err)
+		}
+	}
+	rec["bytes"] = "big"
+	if err := Validate("files.jsonl", 3, rec, check); err == nil {
+		t.Error("a string bytes must fail")
+	}
+	rec["bytes"] = 1.0
+	rec["closed"] = "yes"
+	if err := Validate("files.jsonl", 4, rec, check); err == nil {
+		t.Error("a string closed must fail")
+	}
+}
+
+// TestFocusFieldsOnCostAreOptional checks that the FOCUS fields (D-014) are optional strings, so a
+// cost record from `aws-cost` stays valid.
+func TestFocusFieldsOnCostAreOptional(t *testing.T) {
+	for _, tc := range []struct {
+		kind   string
+		fields []string
+	}{{"cost", []string{"region", "feature_tag", "source"}}, {"project_tag_cost", []string{"source"}}} {
+		for _, name := range tc.fields {
+			f, ok := fieldOf(tc.kind, name)
+			if !ok || f.Type != TypeString || f.Required {
+				t.Errorf("%s.%s = %+v, want an optional string", tc.kind, name, f)
+			}
+		}
 	}
 }

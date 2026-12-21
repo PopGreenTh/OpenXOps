@@ -1,7 +1,8 @@
 # Developer setup
 
 Linux is the main path (D-025). Windows and macOS follow the same commands once the tools are on
-`PATH`. Windows CI is optional (D-026). Release 1 builds with plain `go build` (no CGO, no DuckDB).
+`PATH`. Windows CI is optional (D-026). From Release 2, FOCUS needs DuckDB, so builds use CGO, a C compiler
+(see [C toolchain](#c-toolchain-duckdb)) and the build tag `no_duckdb_arrow` (D-022).
 
 ## Install on Windows
 
@@ -32,8 +33,9 @@ cd OpenXOps
 task check
 ```
 
-`task check` is `go run ./scripts/check`: build, `go vet`, `gofmt -l`, `go test ./...`, and a
-`docs` step that runs `scripts/doccheck`.
+`task check` is `go run -tags=no_duckdb_arrow ./scripts/check`: build, `go vet`, `gofmt -l`,
+`go test ./...` (all with the tag, and `CGO_ENABLED=1`), and a `docs` step that runs
+`scripts/doccheck`.
 
 ## Linux and macOS
 
@@ -46,6 +48,22 @@ task check
 
 Then `git clone` and `task check` as above.
 
+## C toolchain (DuckDB)
+
+`xops sense focus-cost` reads FOCUS files with DuckDB (`github.com/marcboeker/go-duckdb` v1.7.1, MIT),
+which is C++ linked through CGO. Without a C compiler the build fails.
+
+- **Linux (Debian, Ubuntu):** `sudo apt install build-essential` (gcc and g++). `ubuntu-latest`
+  in CI has both.
+- **macOS:** `xcode-select --install`.
+- **Windows:** a MinGW-w64 toolchain (for example MSYS2's `mingw-w64-ucrt-x86_64-gcc`) on `PATH`.
+  Windows CI is optional.
+
+Put the build tag `no_duckdb_arrow` on every `go build`, `go vet`, `go test` and `go run`. It leaves
+Apache Arrow out of DuckDB, which avoids a CGO linker error on Windows and under Delve. `scripts/check`,
+the Taskfile, every launch entry in `.vscode/launch.json` and the CI workflow already set it, and
+`scripts/check` sets `CGO_ENABLED=1`.
+
 ## Build
 
 ```powershell
@@ -56,7 +74,7 @@ task build
 
 On Linux and macOS the binaries have no `.exe` suffix (`./bin/xops version`).
 
-`go build -o bin/xops ./xops` and `go build -o bin/finops ./finops` do the same thing. Version
+`go build -tags=no_duckdb_arrow -o bin/xops ./xops` and `go build -tags=no_duckdb_arrow -o bin/finops ./finops` do the same thing. Version
 output comes from the Go build’s VCS information (commit and build date). `task clean` removes
 `bin/`.
 
@@ -143,14 +161,14 @@ the command layer does I/O. The full picture is in
    columns field, type, required, meaning — every schema field must appear.
 5. If a command emits a new finding code (a string literal passed to `record.Finding` or to a
    helper that forwards to it), add a row to [docs/user/findings.md](user/findings.md).
-6. Run `go run ./scripts/check` (must print `docs PASS`).
+6. Run `go run -tags=no_duckdb_arrow ./scripts/check` (must print `docs PASS`).
 
 ## Run Release 1 checks (criteria 1–5)
 
 Criteria 6–7 need AWS access and user docs; for day-to-day development, run criteria **1–5** from
 [planning/DD-01-r1-finops-aws/DELIVERABLE.md](../planning/DD-01-r1-finops-aws/DELIVERABLE.md#release-criteria):
 
-1. `go run ./scripts/check` — Linux CI equivalent (build, vet, gofmt, tests, docs).
+1. `go run -tags=no_duckdb_arrow ./scripts/check` — Linux CI equivalent (build, vet, gofmt, tests, docs).
 2. Mock pipeline from [docs/user/getting-started.md](user/getting-started.md) (or the README
    quick start) through `finops.xlsx`.
 3. Reference cases: `go test ./finops/enrich/...` (map and share cases under `testdata/cases/`).
@@ -192,7 +210,7 @@ Codespaces. Delve is pinned: newer releases need a newer Go than 1.22.
 
 ```powershell
 task check
-go run ./scripts/check
+go run -tags=no_duckdb_arrow ./scripts/check
 ```
 
 CI runs the same command on `ubuntu-latest` for every push and pull request

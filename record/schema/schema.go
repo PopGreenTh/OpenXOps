@@ -52,6 +52,7 @@ var ByKind = map[string]Schema{
 	"change":           changeSchema,
 	"finding":          findingSchema,
 	"node":             nodeSchema,
+	"focus_file":       focusFileSchema,
 }
 
 var ouSchema = Schema{
@@ -116,6 +117,10 @@ var costSchema = Schema{
 		{Name: "ou_urn", Type: TypeString},
 		{Name: "account_urn", Type: TypeString},
 		{Name: "service_urn", Type: TypeString},
+		// From FOCUS (D-014): `xops sense focus-cost` sets them; `aws-cost` does not.
+		{Name: "region", Type: TypeString},
+		{Name: "feature_tag", Type: TypeString},
+		{Name: "source", Type: TypeString},
 	},
 }
 
@@ -134,6 +139,7 @@ var projectTagCostSchema = Schema{
 		{Name: "account_id", Type: TypeString, Required: true},
 		{Name: "project_tag", Type: TypeString, Required: true},
 		{Name: "tenant", Type: TypeString, Required: true},
+		{Name: "source", Type: TypeString}, // `focus` when `xops sense focus-cost` wrote it
 	},
 }
 
@@ -214,6 +220,23 @@ var nodeSchema = Schema{
 		{Name: "joined_at", Type: TypeString, Required: true},
 		{Name: "joined_method", Type: TypeString, Required: true},
 		{Name: "alias", Type: TypeString},
+	},
+}
+
+// focusFileSchema is a FOCUS export file on disk, which `xops sense focus-cost` reads and
+// `finops sense aws-focus` writes (D-038).
+var focusFileSchema = Schema{
+	Kind: "focus_file",
+	Fields: []Field{
+		{Name: "kind", Type: TypeString, Required: true},
+		{Name: "tenant", Type: TypeString, Required: true},
+		{Name: "csp", Type: TypeString, Required: true},
+		{Name: "lz", Type: TypeString, Required: true},
+		{Name: "management_account", Type: TypeString, Required: true},
+		{Name: "period", Type: TypeString, Required: true},
+		{Name: "path", Type: TypeString, Required: true},
+		{Name: "bytes", Type: TypeNumber, Required: true},
+		{Name: "closed", Type: TypeBool, Required: true},
 	},
 }
 

@@ -8,9 +8,9 @@ steps against your AWS Organization. You need [Go 1.22+](https://go.dev/dl/) on 
 From a clean clone:
 
 ```bash
-go run ./scripts/check
-go build -o bin/xops ./xops
-go build -o bin/finops ./finops
+go run -tags=no_duckdb_arrow ./scripts/check
+go build -tags=no_duckdb_arrow -o bin/xops ./xops
+go build -tags=no_duckdb_arrow -o bin/finops ./finops
 ```
 
 Or with [Task](https://taskfile.dev/): `task check` and `task build`.
@@ -144,7 +144,7 @@ The second `aws-cost` run over the same closed months makes no new Cost Explorer
 (release criterion 5); stderr reports call count and cost.
 
 > [!TIP]
-> After building binaries with `go build -o bin/xops ./xops` and `go build -o bin/finops ./finops` (or `task build`),
+> After building binaries with `go build -tags=no_duckdb_arrow -o bin/xops ./xops` and `go build -tags=no_duckdb_arrow -o bin/finops ./finops` (or `task build`),
 > you can invoke `./bin/xops` and `./bin/finops` directly (`.\bin\xops.exe` on Windows) to skip Go compilation overhead.
 
 ## More detail
