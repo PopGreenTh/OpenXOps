@@ -66,7 +66,15 @@ type LZ struct {
 	RefID             string    `yaml:"ref_id"`
 	Default           *Defaults `yaml:"default"`
 	RefURNPrjs        []string  `yaml:"ref_urn_prjs"` // read, not used (D-057)
+	Focus             *Focus    `yaml:"focus"`        // where the FOCUS export lives, for aws-focus (optional)
 	OUPaths           []OUPath  `yaml:"ou_paths"`
+}
+
+// Focus is where an LZ's FOCUS export lives in S3: the bucket, and the prefix of the export's
+// `data/` folder, whose `BILLING_PERIOD=YYYY-MM/` subfolders hold the files. Both are required.
+type Focus struct {
+	Bucket string `yaml:"bucket"`
+	Prefix string `yaml:"prefix"`
 }
 
 // Management returns the LZ's management account: management_account, else ref_id.
