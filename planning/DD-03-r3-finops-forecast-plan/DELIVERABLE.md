@@ -63,7 +63,7 @@ node:
 | `basis` | — | `runrate`: `run_rate` or `planned_change`; `manual`: `""` |
 | `line_id` | the Directus row id | the Directus row id; `""` for `runrate` |
 | `month_start`, `period` | `2026-11-01`, `2026-11` | same |
-| `business_unit_urn`, `cost_center_urn`, `project_urn`, `app_urn`, `environment_urn`, `account_urn`, `service_category_urn`, `service_urn` | the node and the columns above it; those below `""` (D-065) | same |
+| `business_unit_urn`, `cost_center_urn`, `project_urn`, `app_urn`, `environment_urn`, `account_urn`, `service_urn` | the node and the columns above it; those below `""` (D-065) | same |
 | `node_urn`, `node_type` | the deepest URN given and its type (`app`, `wkl`, `svc`…) | same |
 | `service_category`, `service` | codes, or `""` | same |
 | `currency`, `metric` | `USD`, `UnblendedCost` | same |
@@ -90,7 +90,7 @@ node are checked against the taxonomy when the line is read (WI-0302); they neve
 3. Every reference case under `finops/analyze/forecast/testdata/cases/` and
    `finops/analyze/variance/testdata/cases/` passes, unchanged.
 4. On the mock, every `cost` record's `service_urn` has the shape
-   `<account_urn>:geo:global:cat:<category>:svc:<service code>`, and every `map` and `share`
+   `<account_urn>:geo:global:csc:<short category>/<service code>`, and every `map` and `share`
    reference case still passes.
 5. A plan line naming a URN the taxonomy doesn't hold, or contradicting it, never reaches the
    output; it gives a finding.
