@@ -54,7 +54,7 @@ expect:
   allocations:
     - { account_id: "200000000001", account_name: chk-prod, lz: main, project: shop, app: chk,
         environment: prod, app_rule: "ou:/Workloads/Checkout", environment_rule: "ou:/Workloads/Checkout/Prod",
-        shared: false, account_urn: "urn:tnt:testtnt:lzc:main:org:checkout-prod:acc:chk-prod" }
+        shared: false, account_urn: "urn:tnt:testtnt:lzc:aws-main:org:prod:wkl:chk-prod" }
   findings:
     - { code: ref-name-mismatch, subject: ou-2 }
     - { code: ref-name-mismatch, subject: "200000000001" }

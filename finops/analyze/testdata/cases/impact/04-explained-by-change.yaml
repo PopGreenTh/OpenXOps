@@ -7,11 +7,11 @@ why: >
 args: { period: 2026-09 }
 records:
   - { kind: change, subject_type: account, subject: "200000000001", change: remapped, field: app, old: pay, new: chk, cost_moved: 300, currency: USD, period_from: 2026-09, period_to: 2026-09 }
-  - { kind: trend, hierarchy: cost, level: account, node: "urn:tnt:testtnt:lzc:main:org:workloads:acc:acct-200000000001", ou_urn: "urn:tnt:testtnt:lzc:main:org:workloads", account_id: "200000000001", region: "", service: "", period: 2026-09, metric: UnblendedCost, currency: USD, amount: 750, days: 30, open: false, daily_avg: 25, baseline_periods: 3, baseline_daily_avg: 10, factor: 2.5 }
-  - { kind: trend, hierarchy: cost, level: account, node: "urn:tnt:testtnt:lzc:main:org:workloads:acc:acct-200000000003", ou_urn: "urn:tnt:testtnt:lzc:main:org:workloads", account_id: "200000000003", region: "", service: "", period: 2026-09, metric: UnblendedCost, currency: USD, amount: 750, days: 30, open: false, daily_avg: 25, baseline_periods: 3, baseline_daily_avg: 10, factor: 2.5 }
+  - { kind: trend, hierarchy: cost, level: account, node: "urn:tnt:testtnt:lzc:aws-main:org:workloads:wkl:acct-200000000001", ou_urn: "urn:tnt:testtnt:lzc:aws-main:org:workloads", account_id: "200000000001", region: "", service: "", period: 2026-09, metric: UnblendedCost, currency: USD, amount: 750, days: 30, open: false, daily_avg: 25, baseline_periods: 3, baseline_daily_avg: 10, factor: 2.5 }
+  - { kind: trend, hierarchy: cost, level: account, node: "urn:tnt:testtnt:lzc:aws-main:org:workloads:wkl:acct-200000000003", ou_urn: "urn:tnt:testtnt:lzc:aws-main:org:workloads", account_id: "200000000003", region: "", service: "", period: 2026-09, metric: UnblendedCost, currency: USD, amount: 750, days: 30, open: false, daily_avg: 25, baseline_periods: 3, baseline_daily_avg: 10, factor: 2.5 }
   - { kind: trend, hierarchy: project, level: app, node: "urn:tnt:testtnt:prj:shop:app:chk", project: shop, app: chk, environment: "", feature_tag: "", period: 2026-09, metric: UnblendedCost, currency: USD, amount: 750, days: 30, open: false, daily_avg: 25, baseline_periods: 3, baseline_daily_avg: 10, factor: 2.5 }
 expect:
   impacts:
-    - { hierarchy: cost, node: "urn:tnt:testtnt:lzc:main:org:workloads:acc:acct-200000000001", impact_level: 1, status: new, explained_by_change: true }
-    - { hierarchy: cost, node: "urn:tnt:testtnt:lzc:main:org:workloads:acc:acct-200000000003", impact_level: 1, status: new, explained_by_change: false }
+    - { hierarchy: cost, node: "urn:tnt:testtnt:lzc:aws-main:org:workloads:wkl:acct-200000000001", impact_level: 1, status: new, explained_by_change: true }
+    - { hierarchy: cost, node: "urn:tnt:testtnt:lzc:aws-main:org:workloads:wkl:acct-200000000003", impact_level: 1, status: new, explained_by_change: false }
     - { hierarchy: project, node: "urn:tnt:testtnt:prj:shop:app:chk", impact_level: 1, status: new, explained_by_change: true }
