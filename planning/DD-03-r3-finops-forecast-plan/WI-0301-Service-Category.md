@@ -5,10 +5,9 @@
 ## Outcome
 
 Every `cost` record says which service category its service belongs to, and its `service_urn`
-follows the whole cloud tree: account › region › category › service
-([D-064](../DECISIONS.md#d-064), [D-071](../DECISIONS.md#d-071)). The account URN is the `wkl`
-URN from WO-0206-A. Plan lines can then name a category or a service under an
-account, and variance can roll up to them.
+follows the cloud tree: account › region › `csc` ([D-075](../DECISIONS.md#d-075)). The account
+URN is the `wkl` URN from WO-0206-A. Plan lines can then name a service under an
+account, and variance can roll up to it.
 
 ## Contracts
 
@@ -54,14 +53,13 @@ Every `cost` record `map` writes gains:
 | `region` | the record's `region` if it has one (FOCUS), else `""` |
 | `geo_urn` | `<account_urn>:geo:<iso3166-2>-<zone or region>` (D-071), or `<account_urn>:geo:global` when `region` is `""` |
 | `service_category` | the category whose service codes include the record's service, else `other` |
-| `service_category_urn` | `<geo_urn>:cat:<service_category>` |
-| `service_urn` | `<service_category_urn>:svc:<service code>` |
+| `service_urn` | `<geo_urn>:csc:<service_category>/<service code>` ([D-075](../DECISIONS.md#d-075)) |
 
 - A service in no category gives `service-uncategorized` (warning, subject the service name), once
   per service and run.
-- `share` copies the five fields from the record it splits, like the other URN fields.
-- `trend`'s cost hierarchy becomes `ou` › `account` › `region` › `service_category` › `service`.
-  Its node URNs are the record's `ou_urn`, `account_urn`, `geo_urn`, `service_category_urn` and
+- `share` copies the four fields from the record it splits, like the other URN fields.
+- `trend`'s cost hierarchy becomes `ou` › `account` › `region` › `service`.
+  Its node URNs are the record's `ou_urn`, `account_urn`, `geo_urn` and
   `service_urn`, and `region` is always a level. This amends WI-0203's table.
 - `allocation` records are unchanged: they stop at the account.
 
@@ -89,7 +87,7 @@ trend case `04-cost-hierarchy-without-region` is updated there too.
 
 **In scope.**
 - The taxonomy list, its `validate` rules and the reserved code.
-- The five fields in `map` and `share`; the finding.
+- The four fields in `map` and `share`; the finding.
 - `trend`'s cost hierarchy with the region and category levels.
 - The demo taxonomy gets categories for every mock service but one, so the mock shows both
   cases.
@@ -104,7 +102,7 @@ trend case `04-cost-hierarchy-without-region` is updated there too.
 **Done when.**
 - Every `map`, `share` and `trend` reference case passes, unchanged from `claude/cases-sct`.
 - On the mock pipeline, every `cost` record's `service_urn` matches
-  `<account_urn>:geo:<geo code>:cat:<category>:svc:<service code>`, `<geo code>` from
+  `<account_urn>:geo:<geo code>:csc:<category>/<service code>`, `<geo code>` from
   `templates/geo-regions.yaml` (`global` when the row has no region), and exactly one service is `other` with
   one `service-uncategorized` finding (shown in the PR; release criterion 4).
 - `go run -tags=no_duckdb_arrow ./scripts/check` all PASS, with `docs PASS`.

@@ -3,8 +3,9 @@
 ## Outcome
 
 History starts on the estate URN of [D-072](../DECISIONS.md#d-072), which replaces
-[D-071](../DECISIONS.md#d-071)'s grammar. `lz-tree` and `map` write `lzc`, `org`, `wkl` and `svc`
-before any command takes `--save`. **Rewritten 2026-12-17 (D-072, D-073).**
+[D-071](../DECISIONS.md#d-071)'s grammar. `lz-tree` and `map` write `lzc`, `org` and `wkl`
+before any command takes `--save`. **Rewritten 2026-12-17 (D-072, D-073). The service level is
+`csc` ([D-075](../DECISIONS.md#d-075)) and is written by WO-0301-A, not here.**
 
 ## Contracts
 
@@ -38,16 +39,16 @@ services:
 | `lzc` | `<csp>-<lz code>` (`aws-nsap`), or the bare CSP (`aws`) when the landing zone has no code ([D-073](../DECISIONS.md#d-073)) |
 | `org` | the last OU segment, slugged (D-053); the root is `root`; the full path stays the node's `ou_path` field |
 | `wkl` | the account label: the account's taxonomy `code` lowercased, else its slugged name, else the account id |
-| `svc` | the service `code` whose `name` is the cost row's `service`; the slug of that name when it matches the id rule and no entry does |
+| `csc` | `<category>/<service>` ([D-075](../DECISIONS.md#d-075)). Written by WO-0301-A, not by this Work Item. The whole id matches the id rule; a longer id is `urn-id-invalid`. |
 
 `lz_urn` is `urn:tnt:<tenant>:lzc:<lzc>`. `ou_urn` appends `:org:<last OU>`.
-`account_urn` appends `:wkl:<label>`. `service_urn` appends `:svc:<service code>`.
+`account_urn` appends `:wkl:<label>`. This Work Item does not write `service_urn`.
 Two accounts with one label under one OU are `urn-id-invalid`, naming both account ids.
 
 A segment that breaks the id rule stops the command with `urn-id-invalid`, naming the level and
 the value. Two nodes with one URN still stop the command (D-059).
 
-`geo`, `cat`, `grs` and `usg` are not written here.
+`geo`, `csc`, `grs` and `usg` are not written here.
 
 ### `node`
 
@@ -72,24 +73,22 @@ that branch. Don't edit `testdata/cases/`.
 
 **In scope.**
 - `domain`, `services`, and the two validate findings.
-- The id check, the four URN fields, and `urn-id-invalid`.
+- The id check, the three URN fields (`lz_urn`, `ou_urn`, `account_urn`), and `urn-id-invalid`.
 - `wkl` from a taxonomy code, from a name, and from the account id alone; two accounts with
   one label under one OU.
 - An OU path with more than one segment (last segment in the URN, path in `ou_path`), and
   the root.
-- A service whose billing slug is longer than 30, resolved through `services`.
 - `lz-tree` and `report tree` without a `dom` node.
 
-**Out of scope.** `geo`, `cat`, `grs`, `usg`. `--save`. Changing a Project Component URN.
+**Out of scope.** `geo`, `csc`, `grs`, `usg`. `--save`. Changing a Project Component URN.
 
 **Done when.**
 - The production sketch's account URN is
   `urn:tnt:cloudinfra:lzc:aws-nsap:org:production:wkl:productionapp1` for account
   `ProductionApp1` (`111222333444`) under `/Workload/Production` in landing zone `nsap`, and the
-  prefix up to `:svc:ec2` of `record/urn/testdata/cases/estate-urn-01.yaml` matches.
-- On the mock pipeline, every cloud URN matches the id rule, `service_urn` ends in `:svc:ec2`
-  for `Amazon Elastic Compute Cloud - Compute`, and no URN segment is longer than 30
-  (shown in the PR).
+  prefix up to `:wkl:productionapp1` of `record/urn/testdata/cases/estate-urn-01.yaml` matches.
+- On the mock pipeline, every cloud URN matches the id rule, the cost URN stops at `wkl`, and
+  no URN segment is longer than 30 (shown in the PR).
 - `go run -tags=no_duckdb_arrow ./scripts/check` all PASS, with `docs PASS`.
 
 **Verify.** `go run -tags=no_duckdb_arrow ./scripts/check`
