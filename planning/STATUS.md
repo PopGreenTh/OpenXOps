@@ -142,7 +142,7 @@ WO-0202-A merged 2026-12-21 (#105, `5b0e72d`). WO-0202-B dispatched the same day
 
 DD-02 written 2026-10-27 with 8 reference cases (`finops/analyze/testdata/cases/trend/`, `…/impact/`); Q-006 closed by D-042; dispatch waits for the Release 1 tag.
 
-Cloud URN decided 2026-12-15 ([D-071](DECISIONS.md#d-071)). Each cloud segment matches `^[a-z0-9.+=@_/-]{3,30}$`. The tree is `tnt › dom › lzc › org › wkl › geo › cat › svc › grs › usg`. The OU segment is its path, and the account segment is the slugged name plus the account id (`production-app1-111222333444`). Specified as WO-0206-A, before any `--save`. Release 1's merged commands keep the D-056 and D-059 URNs until that Work Order.
+Cloud URN decided 2026-12-15 ([D-071](DECISIONS.md#d-071)), replaced by the estate URN ([D-072](DECISIONS.md#d-072), [D-073](DECISIONS.md#d-073)). Category and service are one segment, `csc:<short category>/<svc>` ([D-075](DECISIONS.md#d-075)). The short category is the category `code`. Each cloud segment matches `^[a-z0-9.+=@_/-]{3,30}$`. The tree is `tnt › lzc › org › wkl › geo › csc › grs › usg`. WO-0206-A writes through `wkl`. WO-0301-A writes `geo` and `csc`. Release 1's merged commands keep the D-056 and D-059 URNs until WO-0206-A.
 
 DD-02 refreshed 2026-11-03 ([D-066](DECISIONS.md#d-066)) for tenants, URNs, the code rules and the nested taxonomy. Two new decisions came out of it: `trend` and `impact` name nodes by URN, and floor-factor entries choose nodes by URN prefix ([D-067](DECISIONS.md#d-067)); `aws-accounts` gains `--save` and `--from-history` for `first_seen` and `last_changed`, where a change is a new name or parent ([D-068](DECISIONS.md#d-068), WO-0201-B). The 8 trend and impact reference cases now use ids and URN nodes, with no number changed.
 

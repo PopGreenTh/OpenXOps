@@ -100,12 +100,12 @@ follow [D-071](DECISIONS.md#d-071) from
 | `lz_urn` | `urn:tnt:<tenant>:dom:<domain>:lzc:<lz>` |
 | `ou_urn` | `<lz_urn>:org:<ou path>` |
 | `account_urn` | `<ou_urn>:wkl:<slugged name>-<account id>` |
-| `service_urn` | `<account_urn>:svc:<service code>` |
+| `service_urn` | `<account_urn>:csc:<short category>/<service code>` ([D-075](DECISIONS.md#d-075)) |
 
 Each segment matches `^[a-z0-9.+=@_/-]{3,30}$`, and the whole cloud URN is at most 353
-characters. `geo` and `cat` are inserted between the account and the service in Release 3
+characters. `geo` and `csc` are inserted between the account and the resource levels in Release 3
 ([WI-0301](DD-03-r3-finops-forecast-plan/WI-0301-Service-Category.md)); `grs` and `usg` follow
-the service when those levels are built. A cost row's URN stops at the deepest level it has.
+`csc` when those levels are built. A cost row's URN stops at the deepest level it has.
 Release 1's merged commands still write `lzc` / `org:<OU code>` / `acc:<account code>` until
 WO-0206-A.
 
