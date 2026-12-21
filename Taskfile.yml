@@ -43,6 +43,16 @@ tasks:
     cmds:
       - go run -tags=no_duckdb_arrow ./finops sense aws-cost --tenant testtnt --mock
 
+  run:finops:sense-aws-focus:
+    desc: Run finops sense aws-focus with the mock FOCUS export (copies the files under data/mock/cache)
+    cmds:
+      - go run -tags=no_duckdb_arrow ./finops sense aws-focus --tenant testtnt --mock --taxonomy finops/enrich/testdata/demo-taxonomy.yaml
+
+  run:finops:sense-aws-focus-cost:
+    desc: Run aws-focus and focus-cost on the mock export, the way a real run chains them (needs CGO)
+    cmds:
+      - go run -tags=no_duckdb_arrow ./finops sense aws-focus --tenant testtnt --mock --taxonomy finops/enrich/testdata/demo-taxonomy.yaml | go run -tags=no_duckdb_arrow ./xops sense focus-cost --tenant testtnt
+
   run:finops:enrich-validate:
     desc: Validate the demo taxonomy
     cmds:

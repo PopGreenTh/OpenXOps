@@ -221,6 +221,14 @@ func (v *validator) lzs() {
 				fmt.Sprintf("ref_id %q differs from management_account %q", lz.RefID, lz.ManagementAccount))
 		}
 		v.defaults(lz.Default, lz.Code+" default")
+		if lz.Focus != nil {
+			if lz.Focus.Bucket == "" {
+				v.missing(lz.Code, "LZ focus entry missing bucket")
+			}
+			if lz.Focus.Prefix == "" {
+				v.missing(lz.Code, "LZ focus entry missing prefix")
+			}
+		}
 
 		dupOU := v.dup(t.LZURN(lz.Code))
 		seenPath, seenID := map[string]struct{}{}, map[string]struct{}{}

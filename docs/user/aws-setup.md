@@ -30,9 +30,43 @@ The commands need exactly these actions (no write access):
 - **Organizations** (`xops sense aws-accounts`, and `DescribeOrganization` when `--taxonomy` is used
   on cost): list the organization tree read-only.
 - **Cost Explorer** (`finops sense aws-cost`): `ce:GetCostAndUsage` only.
+- **FOCUS export** (`finops sense aws-focus`): `s3:ListBucket` on the export's bucket and `s3:GetObject`
+  on its prefix, see [the FOCUS export](#the-focus-export).
 
 Attach the policy to the role or user whose credentials you pass with `--profile` or the
 default chain.
+
+## The FOCUS export
+
+`finops sense aws-focus` reads an AWS FOCUS export, which you create once; OpenXOps does not create it.
+In **Billing and Cost Management → Data Exports**, create a standard data export of the FOCUS 1.0 table
+as **Parquet** files, delivered to an S3 bucket you choose. AWS writes the files under
+`<prefix>/<export name>/data/BILLING_PERIOD=YYYY-MM/`. Put the bucket and the `data/` folder in the LZ's
+taxonomy entry:
+
+```yaml
+lzs:
+  - code: main
+    focus: { bucket: my-focus-bucket, prefix: exports/focus/my-export/data }
+```
+
+Grant the role that runs `aws-focus` these two actions on that bucket and prefix (no write access):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "OpenXOpsFocusList", "Effect": "Allow", "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::my-focus-bucket",
+      "Condition": { "StringLike": { "s3:prefix": "exports/focus/my-export/data/*" } } },
+    { "Sid": "OpenXOpsFocusGet", "Effect": "Allow", "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::my-focus-bucket/exports/focus/my-export/data/*" }
+  ]
+}
+```
+
+The tag keys you use for App, Project and Feature appear in the export's `Tags` column when they are
+active cost allocation tags (next section). A month the export has no files for is skipped.
 
 ## Cost allocation tags
 

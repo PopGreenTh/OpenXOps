@@ -23,7 +23,7 @@ func Commands() []*cobra.Command {
 		Use:   "sense",
 		Short: "Read clouds and emit raw cost records",
 	}
-	sense.AddCommand(awsCostCommand())
+	sense.AddCommand(awsCostCommand(), awsFocusCommand())
 	return []*cobra.Command{sense}
 }
 

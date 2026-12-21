@@ -358,12 +358,29 @@ func TestValidateMissingFields(t *testing.T) {
 		{"lz currency", "    currency: USD\n", "", "main"},
 		{"ou path and ref_id", "        path: /Workloads/Checkout\n", "", "checkout"},
 		{"account ref_id", "            ref_id: \"200000000001\"\n", "", "chk-prod"},
+		{"lz focus bucket", "    management_account: \"111111111111\"\n", "    management_account: \"111111111111\"\n    focus: { prefix: exports/focus/data }\n", "main"},
+		{"lz focus prefix", "    management_account: \"111111111111\"\n", "    management_account: \"111111111111\"\n    focus: { bucket: my-bucket }\n", "main"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			wantFinding(t, validateBody(t, change(t, tc.old, tc.new)), "taxonomy-missing-field", "error", tc.subject)
 		})
 	}
+	t.Run("an empty focus entry misses both fields", func(t *testing.T) {
+		body := change(t, "    management_account: \"111111111111\"\n", "    management_account: \"111111111111\"\n    focus: {}\n")
+		if f := findCode(validateBody(t, body), "taxonomy-missing-field"); len(f) != 2 {
+			t.Fatalf("want 2 taxonomy-missing-field errors (bucket, prefix), got %v", f)
+		}
+	})
+	t.Run("a focus entry with both fields, and no focus entry, are fine", func(t *testing.T) {
+		body := change(t, "    management_account: \"111111111111\"\n", "    management_account: \"111111111111\"\n    focus: { bucket: my-bucket, prefix: exports/focus/data }\n")
+		if f := validateBody(t, body); len(f) != 0 {
+			t.Fatalf("unexpected %v", f)
+		}
+		if f := validateBody(t, change(t, "    currency: USD\n", "    currency: USD\n")); len(f) != 0 {
+			t.Fatalf("unexpected %v", f)
+		}
+	})
 	t.Run("an ou entry with a ref_id and no path is fine", func(t *testing.T) {
 		body := change(t, "        path: /Workloads/Checkout\n", "        ref_id: ou-1\n")
 		if f := findCode(validateBody(t, body), "taxonomy-missing-field"); len(f) != 0 {

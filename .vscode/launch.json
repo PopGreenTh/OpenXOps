@@ -132,6 +132,16 @@
       "console": "integratedTerminal"
     },
     {
+      "name": "finops sense aws-focus (--mock)",
+      "type": "go",
+      "request": "launch",
+      "mode": "auto",
+      "buildFlags": "-tags=no_duckdb_arrow",
+      "program": "${workspaceFolder}/finops",
+      "args": ["sense", "aws-focus", "--tenant", "testtnt", "--mock", "--taxonomy", "${workspaceFolder}/finops/enrich/testdata/demo-taxonomy.yaml"],
+      "console": "integratedTerminal"
+    },
+    {
       "name": "xops sense aws-accounts (--mock)",
       "type": "go",
       "request": "launch",

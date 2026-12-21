@@ -24,7 +24,7 @@ before it reads anything. Records hold the tenant as written; URNs hold it in lo
 ## Chaining and Pipelines (D-004)
 
 OpenXOps commands are designed to chain via standard pipes (`|`) or via intermediate JSON Lines files:
-- **Sense** commands emit raw records (`ou`, `account`, `project_tag_cost`, `cost`; `focus-cost` turns FOCUS files into the same `cost` records).
+- **Sense** commands emit raw records (`ou`, `account`, `project_tag_cost`, `cost`; `focus-cost` turns FOCUS files into the same `cost` records, and `aws-focus` downloads those files from S3 and emits `focus_file` records).
 - **Enrich** commands read records from stdin (or `--from-<kind>`) and stream enriched records to stdout.
 - **Analyze** and **Enforce** evaluate changes or rule violations.
 - **Report** commands format records into terminal tables, CSV directories, Excel workbooks, or nested YAML trees.
@@ -107,6 +107,40 @@ after the output, and one of another tenant stops the command.
 
 The mock export is one file per month for 25 months (`xops/sense/testdata/focus/`). For every month
 its totals equal the ones `aws-cost --mock` gives.
+
+## `finops sense aws-focus`
+
+Download an AWS FOCUS export (D-014) from S3 into the cache and write one `focus_file` record per
+file, so `xops sense focus-cost` can read the files. It reads S3 only and changes nothing in AWS. How
+to create the export is in [aws-setup.md](aws-setup.md).
+
+**Flags:** `--tenant ID` (required), `--taxonomy FILE` (required; its `tenant` must be `--tenant`) with an
+optional `--lz` that must name its one LZ, `--from` / `--to` (`YYYY-MM`, inclusive; default the 24 complete
+months before this one and this one), `--refresh`, `--profile`, `--region` (the bucket's region, default
+`us-east-1`) and `--mock`.
+
+**Reads:** the LZ's `focus` entry in the taxonomy (`bucket` and `prefix`, see [taxonomy.md](taxonomy.md)).
+The month `YYYY-MM` is the folder `<prefix>/BILLING_PERIOD=YYYY-MM/`. Only `.parquet` and `.csv` files are
+downloaded; other files are skipped with a warning, and a month that has files but none of those two kinds
+(for example only `.csv.gz`) is an error naming them. Create the export as Parquet.
+
+**Cache:** `data/cache/aws/focus/<management account>/<YYYY-MM>/<file name>`.
+- A closed month (before the current one) is downloaded once and not again.
+- The open month is downloaded on every run into a new `<YYYY-MM>@<UTC time>/` folder, and the newest is
+  used. Older ones are kept.
+- `--refresh` downloads every month in range again into new `@` folders. A closed month's plain folder is
+  never overwritten, and the newest folder is used from then on.
+- A month the export has no files for is skipped, and listed again on the next run.
+- A failed download leaves no partial month in the cache.
+
+**Writes:** one `focus_file` record per file in the cache used for each month in range, sorted by period
+and then path. stderr shows the number of files downloaded in this run and their size, whatever
+`--log-level` is.
+
+**Example:** `go run -tags=no_duckdb_arrow ./finops sense aws-focus --tenant testtnt --mock --taxonomy finops/enrich/testdata/demo-taxonomy.yaml | go run -tags=no_duckdb_arrow ./xops sense focus-cost --tenant testtnt > focus-cost.jsonl`
+
+`--mock` copies the 25 mock files (the same ones as `xops/sense/testdata/focus/`) into
+`data/mock/cache/aws/focus/` and makes no AWS call; the taxonomy needs no `focus` entry for it.
 
 ## `finops sense aws-cost`
 

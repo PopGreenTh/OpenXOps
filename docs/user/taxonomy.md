@@ -35,6 +35,7 @@ lzs:                                                    # or lz_conns; exactly o
     currency: USD
     management_account: "111111111111"
     ref_name: management                                # optional: the cloud's name for the management account
+    focus: { bucket: my-focus-bucket, prefix: exports/focus/my-export/data }  # optional: the FOCUS export, for aws-focus
     default: { app: chk, environment: nonprod }         # optional, codes
     ou_paths:
       - code: checkout
@@ -65,7 +66,8 @@ tags: { app: App, project: Project }                    # optional; these are th
 | `business_units` | `{ code, name, cost_centers[] }`. A cost center is `{ code, name }` and may list `owner_teams` (`{ code, name }`), which are read and not used. |
 | `projects` | `{ code, name, ref_urn_bu, apps[] }`. `ref_urn_bu` is the URN of the project's business unit. |
 | `apps` (under a project) | `{ code, name, ref_urn_cct, environments[] }`. `ref_urn_cct` is the URN of the App's cost center. An Environment is `{ code, name }`; its `ref_urn_ont` is read and not used. |
-| `lzs` or `lz_conns` | The tenant's one landing zone: `{ code, name, ref_name, csp, currency, management_account, ref_id, default, ou_paths[] }`. A tenant has exactly one LZ (D-052); `validate` reports any other count as `taxonomy-lz-count`, and a file with both keys is an error naming both. |
+| `lzs` or `lz_conns` | The tenant's one landing zone: `{ code, name, ref_name, csp, currency, management_account, ref_id, focus, default, ou_paths[] }`. A tenant has exactly one LZ (D-052); `validate` reports any other count as `taxonomy-lz-count`, and a file with both keys is an error naming both. |
+| `focus` (under the LZ) | Optional: where the LZ's AWS FOCUS export lives, `{ bucket, prefix }`. The prefix is the export's `data/` folder, whose `BILLING_PERIOD=YYYY-MM/` subfolders hold the files. Only `finops sense aws-focus` reads it, and it stops with an error naming the LZ when the entry is missing. When `focus` is set, `validate` reports a missing `bucket` or `prefix` as `taxonomy-missing-field`. |
 | `ou_paths` (under the LZ) | An OU the taxonomy knows: `{ code, name, ref_name, path, ref_id, ref_urn_apps[], ref_urn_env, accounts[] }`. It needs `path`, `ref_id` or both. |
 | `accounts` (under an OU) | `{ code, name, ref_name, ref_id, ref_urn_apps[], ref_urn_env }`. `ref_id` is the account id and is required. `contact` is read and not used. |
 | `tags` | Optional `{ app, project }` keys for Cost Explorer (defaults `App` / `Project`). |

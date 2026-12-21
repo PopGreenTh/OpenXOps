@@ -49,6 +49,7 @@ lzs:
     management_account: "111111111111"
     ref_id: "111111111111"
     ref_name: management
+    focus: { bucket: my-bucket, prefix: exports/focus/data }
     default: { app: chk, environment: dev }
     ref_urn_prjs: [urn:tnt:testtnt:prj:prj_shop]
     ou_paths:
@@ -112,6 +113,8 @@ func TestParseEveryKey(t *testing.T) {
 		{"lz management_account", tax.LZs[0].ManagementAccount, "111111111111"},
 		{"lz ref_id", tax.LZs[0].RefID, "111111111111"},
 		{"lz ref_name", tax.LZs[0].RefName, "management"},
+		{"lz focus bucket", tax.LZs[0].Focus.Bucket, "my-bucket"},
+		{"lz focus prefix", tax.LZs[0].Focus.Prefix, "exports/focus/data"},
 		{"lz default app", tax.LZs[0].Default.App, "chk"},
 		{"lz default environment", tax.LZs[0].Default.Environment, "dev"},
 		{"ou code", tax.LZs[0].OUPaths[0].Code, "checkout"},
@@ -241,6 +244,17 @@ func TestLZsAndLZConns(t *testing.T) {
 	}
 	if tax := mustParse(t, base); len(tax.LZs) != 0 {
 		t.Errorf("no LZ key: LZs = %+v", tax.LZs)
+	}
+}
+
+func TestLZFocusIsOptional(t *testing.T) {
+	base := "tenant: { code: testtnt, name: T }\nlzs:\n  - { code: main, name: Main, csp: aws, currency: USD, management_account: \"1\" }\n"
+	if tax := mustParse(t, base); tax.LZs[0].Focus != nil {
+		t.Errorf("no focus key: Focus = %+v, want nil", tax.LZs[0].Focus)
+	}
+	conns := "tenant: { code: testtnt, name: T }\nlz_conns:\n  - { code: main, name: Main, csp: aws, currency: USD, management_account: \"1\", focus: { bucket: b, prefix: p } }\n"
+	if f := mustParse(t, conns).LZs[0].Focus; f == nil || f.Bucket != "b" || f.Prefix != "p" {
+		t.Errorf("focus under lz_conns = %+v", f)
 	}
 }
 
