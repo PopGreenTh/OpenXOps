@@ -142,6 +142,6 @@ none has a decided scope, order or date:
   existing kinds; FOCUS (`focus-cost`) is the shortest path for cost.
 - **SecOps** (`secops`) and **CloudOps** (`cloudops`): new binaries with the same five stages.
 - **Commercial packaging** (a hosted version, commercial licences): kept open by
-  [D-023](DECISIONS.md#d-023); needs a CLA first.
+  [D-023](DECISIONS.md#d-023) and [D-074](DECISIONS.md#d-074); needs a CLA first.
 
 Each item becomes a release only after its own grill and decisions.

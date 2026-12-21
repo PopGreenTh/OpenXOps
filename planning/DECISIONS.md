@@ -1144,3 +1144,41 @@ Work Orders** (repo owner, 2026-12-18: "Accept the leanings" on [Q-011](#q-011))
   chain, OwnerTeam as a team, 30-character codes, the Business tree URN, `zone_split`, the region
   table) after WO-0206-A and before WO-0201-A; WO-0301-A rewritten for `geo` from the region
   table, `cat` and `svc`. `grs` and `usg` get their own Work Order once FOCUS lands.
+
+## D-074
+
+**Licence: free for anyone's own use, never a commercial product or service, and Cloudtinuum
+supported** (repo owner, 2026-12-21: "OXO will be any run for their purpose but still keeps to
+support Cloudtinuum and cannot be used as commercial part", then "accept the leanings"). Amends
+[D-023](#d-023); supersedes [D-024](#d-024)'s choice of licence. D-072's "actuals only, files
+only" boundary with Cloudtinuum is unchanged.
+
+- **Own use is free, for anyone.** A person or a company may run OpenXOps on its own clouds, for
+  its own purposes, at no charge. That includes a company running it internally to manage its
+  own cost.
+- **No commercial use by others.** Nobody may, without the licensor's written permission:
+  sell OpenXOps, embed it in a paid product, offer it as a hosted or managed service, or run it
+  for a fee on someone else's clouds in competition with what the licensor provides using it
+  (Cloudtinuum's managed cloud operations and billing).
+- **No conversion to an open licence.** D-024's two-year change to Apache 2.0 is dropped: it
+  would make every version over two years old free for commercial use, which this rule forbids.
+- **The licence is PolyForm Shield 1.0.0** (`PolyForm-Shield-1.0.0`), published text unchanged.
+  Any purpose is permitted except providing a product, goods or services, that competes with
+  OpenXOps or with any product the licensor or the licensor's affiliates provide using it; it
+  has no change date. The one gap from the rule above: paid work for someone else that competes
+  with nothing the licensor offers is allowed. A narrower custom licence is not written, because
+  an unpublished licence text needs a lawyer.
+- **Cloudtinuum.** The licensor, **Chanin Sainumkheaw**, is not bound by the licence and uses
+  OpenXOps for Cloudtinuum freely. If Cloudtinuum is run by a company, the licensor gives that
+  company a written commercial licence; it is noted in Cloudtinuum-Plan, not here. OpenXOps
+  keeps supporting Cloudtinuum through the files of D-072.
+- **Binding only once published.** The repo owner adds `LICENSE` with the PolyForm Shield 1.0.0
+  text and the required notice `Required Notice: Copyright 2026 Chanin Sainumkheaw
+  (https://github.com/PopGreenTh/OpenXOps)`, and changes the README's licence line to: free for
+  your own use; no commercial product, hosted service or paid use for others without the
+  licensor's permission. Until `LICENSE` is in the public repository, the code is all rights
+  reserved.
+- **Contributions.** The CLA of D-023 and D-024 stands: no outside contribution is merged without
+  one. Dependencies stay under licences that allow this use (MIT, BSD, Apache 2.0 and the like).
+- This is the planner's recording of the owner's rule, not legal advice; the owner may have a
+  lawyer read it before `LICENSE` is added.
